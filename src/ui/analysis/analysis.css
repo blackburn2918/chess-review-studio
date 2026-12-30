@@ -1,0 +1,55 @@
+/*
+ * The board gets as much height as the window allows while the graph below it stays in view. It never takes
+ * so much width that the panel beside it becomes narrow.
+ */
+.analysis {
+  --bar: 32px;
+  --panel-min: 380px;
+  --fit: min(100dvh - 264px, 100vw - 72px - 56px - var(--bar) - var(--panel-min));
+  --board: clamp(280px, var(--wanted-size, var(--fit)), 100vw - 72px - 56px - var(--bar) - 320px);
+  display: grid;
+  grid-template-columns: calc(var(--board) + var(--bar)) minmax(320px, 580px);
+  justify-content: center;
+  gap: 14px 24px;
+  padding: 10px 28px 40px;
+}
+
+.board-column { min-width: 0; }
+.board-frame { display: flex; gap: 8px; align-items: stretch; width: 100%; }
+
+.resize-handle {
+  position: absolute; right: -9px; bottom: -9px; z-index: 12; width: 20px; height: 20px;
+  cursor: nwse-resize; touch-action: none; border-radius: 0 0 6px 0; opacity: 0.4; transition: opacity 120ms;
+  background: linear-gradient(135deg, transparent 52%, var(--ink-3) 52% 58%, transparent 58% 68%, var(--ink-3) 68% 74%, transparent 74%);
+}
+.resize-handle:hover { opacity: 1; }
+
+/* The panel is exactly as tall as the board column; only the move list inside it scrolls. */
+.analysis-panel { position: relative; min-width: 0; }
+.analysis-panel-inner { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.analysis-insight { flex: 0 1 auto; height: 268px; min-height: 150px; overflow-y: auto; padding: 14px 16px; }
+@media (max-height: 820px) { .analysis-insight { height: 218px; } }
+
+.analysis-dock { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; }
+.dock-empty { padding: 18px 0; color: var(--ink-3); }
+.dock-graph { grid-column: 1 / -1; height: 214px; }
+.dock-stats { grid-column: span 5; grid-row: span 3; }
+.dock-phases { grid-column: span 7; }
+.dock-moments, .dock-tactics { grid-column: span 7; }
+
+/* A brilliant move earns a moment of light on its explanation as well. */
+.insight-brilliant { animation: insight-glow 1800ms 200ms ease-out both; }
+@keyframes insight-glow { 0% { text-shadow: 0 0 0 transparent; } 25% { text-shadow: 0 0 18px var(--c-brilliant); } 100% { text-shadow: 0 0 0 transparent; } }
+
+@media (max-width: 960px) {
+  .analysis { --board: min(100vw - 24px - var(--bar), 100dvh - 210px); grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 8px 12px 88px; }
+  .board-column { width: calc(var(--board) + var(--bar)); }
+  .analysis-panel { width: 100%; max-width: 640px; }
+  .analysis-panel-inner { position: static; }
+  .analysis-panel-inner [role='list'] { max-height: 340px; }
+  .analysis-insight { height: auto; min-height: 210px; }
+  .analysis-dock { max-width: 640px; }
+  .dock-stats, .dock-phases, .dock-moments, .dock-tactics { grid-column: 1 / -1; grid-row: auto; }
+  .resize-handle { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .insight-brilliant { animation: none; } }

@@ -1,0 +1,7 @@
+node_modules
+dist
+coverage
+*.local
+*.tsbuildinfo
+public/engine
+.DS_Store

@@ -1,0 +1,27 @@
+[Event "Lucena position"]
+[White "White"]
+[Black "Black"]
+[Result "1-0"]
+[SetUp "1"]
+[FEN "1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1"]
+
+1. Rd1+ Ke7 2. Rd4 Ra1 3. Kc7 Rc1+ 4. Kb6 Rb1+ 5. Kc6 Rc1+ 6. Kb5 Rb1+ 7. Rb4
+1-0
+
+[Event "Black moves first"]
+[White "White"]
+[Black "Black"]
+[Result "0-1"]
+[SetUp "1"]
+[FEN "6k1/5ppp/8/8/8/8/5PPP/3r2K1 w - - 0 1"]
+
+0-1
+
+[Event "Promotion race"]
+[White "White"]
+[Black "Black"]
+[Result "*"]
+[SetUp "1"]
+[FEN "8/P6k/8/8/8/8/p6K/8 b - - 0 40"]
+
+40... a1=Q 41. a8=N Qa7 *

@@ -1,0 +1,101 @@
+.board {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 5px;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  background: conic-gradient(var(--board-dark) 90deg, var(--board-light) 0 180deg, var(--board-dark) 0 270deg, var(--board-light) 0) 0 0 / 25% 25%;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35), 0 22px 48px -26px rgb(0 0 0 / 0.9);
+}
+
+.board-square {
+  position: absolute;
+  width: 12.5%;
+  height: 12.5%;
+  pointer-events: none;
+}
+.board-square.is-last { background: color-mix(in srgb, var(--last, var(--board-last)) 52%, transparent); }
+.board-square.is-selected { background: color-mix(in srgb, var(--board-last) 62%, transparent); }
+.board-square.is-hover { box-shadow: inset 0 0 0 4px rgb(255 255 255 / 0.72); }
+.board-square.is-check { background: radial-gradient(circle, rgb(238 40 28 / 0.95) 0%, rgb(226 40 28 / 0.6) 45%, transparent 74%); }
+.board-square.is-target { background: radial-gradient(circle, rgb(20 16 12 / 0.3) 19%, transparent 20%); }
+.board-square.is-capture-target { background: radial-gradient(circle, transparent 57%, rgb(20 16 12 / 0.3) 58% 70%, transparent 71%); }
+
+.board-coordinates span {
+  position: absolute;
+  font-size: clamp(8px, 1.75cqw, 13px);
+  font-weight: 650;
+  line-height: 1.15;
+  pointer-events: none;
+}
+.board-coordinates .on-dark { color: var(--board-light); }
+.board-coordinates .on-light { color: color-mix(in srgb, var(--board-dark) 88%, black); }
+
+.board-piece {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  width: 12.5%;
+  height: 12.5%;
+  will-change: transform;
+}
+.board-piece svg { display: block; width: 100%; height: 100%; }
+.board-piece.is-movable { cursor: grab; touch-action: none; }
+.board-piece.is-sliding { z-index: 2; }
+.board-piece.is-leaving { z-index: 0; pointer-events: none; animation: piece-out ease-in both; }
+.board-piece.is-entering { animation: piece-in ease-out both; }
+.board-piece.is-dragged { z-index: 6; }
+.board-piece.is-dragged svg { transform: scale(1.14); filter: drop-shadow(0 6px 6px rgb(0 0 0 / 0.38)); }
+.board-piece svg { transition: transform 90ms ease-out; }
+.board.is-dragging, .board.is-dragging .is-movable { cursor: grabbing; }
+.board.is-drawing, .board.is-drawing .is-movable { cursor: crosshair; touch-action: none; }
+
+@keyframes piece-out { from { opacity: 1; } 60% { opacity: 1; } to { opacity: 0; } }
+@keyframes piece-in { from { opacity: 0; } to { opacity: 1; } }
+
+.board-shapes { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; pointer-events: none; }
+.board-shapes.is-hint { z-index: 3; opacity: 0.78; }
+.shape-arrow { opacity: 0.82; }
+.shape-circle { fill: none; stroke-width: 6.5; opacity: 0.9; }
+.shape-arrow.shape-green { fill: #2f8f4e; }
+.shape-arrow.shape-red { fill: #cf3b2f; }
+.shape-arrow.shape-blue { fill: #2d78c7; }
+.shape-arrow.shape-yellow { fill: #e19a1c; }
+.shape-circle.shape-green { stroke: #2f8f4e; }
+.shape-circle.shape-red { stroke: #cf3b2f; }
+.shape-circle.shape-blue { stroke: #2d78c7; }
+.shape-circle.shape-yellow { stroke: #e19a1c; }
+
+.board-promotion { position: absolute; inset: 0; z-index: 20; background: rgb(12 10 8 / 0.42); border-radius: inherit; }
+.board-promotion-list {
+  position: absolute;
+  display: flex;
+  width: 12.5%;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #fbf7ee;
+  box-shadow: 0 14px 34px -8px rgb(0 0 0 / 0.6);
+  animation: promotion-open 130ms ease-out;
+}
+.board-promotion-list button { aspect-ratio: 1; width: 100%; padding: 4%; transition: background 100ms; }
+.board-promotion-list button:hover, .board-promotion-list button:focus-visible { background: #e3d6b8; outline: none; }
+@keyframes promotion-open { from { opacity: 0; transform: scale(0.94); } }
+
+.mini-board {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 4px;
+  background: conic-gradient(var(--board-dark) 90deg, var(--board-light) 0 180deg, var(--board-dark) 0 270deg, var(--board-light) 0) 0 0 / 25% 25%;
+}
+.mini-board > span { position: absolute; width: 12.5%; height: 12.5%; }
+.mini-board > .mini-last { background: color-mix(in srgb, var(--board-last) 55%, transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .board-piece { transition: none !important; animation: none !important; }
+  .board-piece.is-leaving { display: none; }
+  .board-promotion-list { animation: none; }
+}
