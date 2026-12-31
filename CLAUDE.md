@@ -12,7 +12,7 @@ Reply in English or Hinglish (Hindi in Roman script). Never use Devanagari.
 - `npm install` also copies the engine (113 MB per build) from the `stockfish` package to `public/engine`. That folder is not in git.
 - `npm run dev` serves http://localhost:5273, `npm start` builds and serves http://localhost:5274. Each address has its own library
   of games in the browser.
-- A push to `main` publishes the app at https://blackburn2918.github.io/chess-review-studio/ (`.github/workflows/website.yml`). So nothing goes to
+- A push to `main` publishes the app at https://blackburn2918.github.io/chess-review-studio/ (`.github/workflows/pages.yml`). So nothing goes to
   `main` without a passed `npm run check` and the user's word. Phones and tablets start with the small engine there (`src/state/device.ts`).
 - `npm run build:android` builds the signed APK (`android/README.md`). It needs the Android SDK, in a cloud session the environment "chess-review-studio",
   which may reach dl.google.com, and the user's two key files in `android/`: ask for them, never make a new key. Without the same key a phone does not
@@ -48,8 +48,7 @@ Reply in English or Hinglish (Hindi in Roman script). Never use Devanagari.
 
 - All features of the original specification are built, and all 444 tests pass. The app was tried in Firefox and in the Chromium pane of
   the Claude desktop app, everything about the labels since then (Great, Book, level, mates) only in headless Chromium.
-- The website is ready but not online yet. The user has to make the repository public and to switch Pages on (Settings, Pages, Source "GitHub
-  Actions"), because a cloud session may not change settings on GitHub. After that a push to `main` puts it online.
+- The website is online since 2026-12-31, and the repository is public. A cloud session may not change settings on GitHub.
 - The Android app is built (folder `android`), version 0.1.0. Nobody has reported yet whether it works on a real phone, and how fast its engine is there.
   If it is too slow, a native Stockfish would be the next step. The user has the key files.
 - The same label as on Chess.com: 66.6% in 18 games of players rated mostly 390 to 830 (63.4% with the first version), 60.1% in 16 games of

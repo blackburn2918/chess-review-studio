@@ -141,7 +141,6 @@ Cross-Origin-Embedder-Policy: require-corp
 
 If you put the `dist` folder on another web server, configure them there. Without them everything still works,
 with one thread for the live board. The folder can be served from any address, also from a folder below it.
-[.github/workflows/website.yml](.github/workflows/website.yml) puts it on GitHub Pages whenever `main` changes.
 
 The website at <https://blackburn2918.github.io/chess-review-studio/> runs that way, because GitHub Pages cannot send these
 headers. `.github/workflows/pages.yml` builds it again after every push to `main`.
