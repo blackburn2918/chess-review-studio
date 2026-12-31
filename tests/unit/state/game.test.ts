@@ -2,12 +2,15 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { parsePgn } from '@/chess/pgn';
+import { START_FEN } from '@/chess/position';
 import { gameNodes, nodeOf } from '@/chess/tree';
 import { readRecord } from '@/library/record';
+import type { ReviewSummary } from '@/library/types';
 import { flushAutosave, saveToLibrary, startAutosave, useGame } from '@/state/game';
 import { library, useLibrary } from '@/state/library';
 import { parseRoute } from '@/state/route';
 import { useSettings } from '@/state/settings';
+import { cp, evidenceFor, lineOf } from '../../support/evidence';
 
 const game = () => useGame.getState();
 const sans = () => gameNodes(game().tree).slice(1).map((node) => node.move!.san);
@@ -47,6 +50,25 @@ describe('entering a game', () => {
     game().play('e5');
     await flushAutosave();
     expect((await library.get(id))!.plies).toBe(2);
+  });
+});
+
+describe('the figures of a reviewed game', () => {
+  it('follow the ratings when these are edited, because the labels depend on them', async () => {
+    const { id } = (await add('[White "A"]\n\n1. a3 h6 2. a4 *'))[0]!;
+    const line = lineOf('a3 h6 a4');
+    // The second move of White loses 80 centipawns. The first is opening theory.
+    const evidence = evidenceFor(line, { 0: { lines: [['a3', cp(40)]] }, 1: { lines: [['h6', cp(40)]] }, 2: { lines: [['e4', cp(40)]] }, 3: { lines: [['e5', cp(-40)]] } });
+    await library.saveReview({ gameId: id, moves: line.moves.map((move) => move.uci), startFen: START_FEN, engine: 'test', settings: { depth: 16, nodes: 1, multiPv: 1 }, evidence, complete: true, updatedAt: 1 });
+    await useLibrary.getState().update(id, { review: { depth: 16, finishedAt: 5 } as ReviewSummary });
+
+    game().openRecord((await library.get(id))!);
+    game().setInfo({ headers: { ...game().info.headers, WhiteElo: '600', BlackElo: '600' } });
+    await flushAutosave();
+    expect((await library.get(id))!.review!.counts.w).toMatchObject({ inaccuracy: 1, mistake: 0 });
+    game().setInfo({ headers: { ...game().info.headers, WhiteElo: '2500', BlackElo: '2500' } });
+    await flushAutosave();
+    expect((await library.get(id))!.review).toMatchObject({ counts: { w: { inaccuracy: 0, mistake: 1 } }, finishedAt: 5 });
   });
 });
 

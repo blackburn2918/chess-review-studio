@@ -3,8 +3,10 @@ import { followBook, loadBook, type Opening, type OpeningBook } from '@/chess/op
 import { positionStatus } from '@/chess/position';
 import { isInGame, nodeOf, type GameNode } from '@/chess/tree';
 import { classifyGame, type MoveVerdict } from '@/classification/classify';
+import type { ClassificationConfig } from '@/classification/config';
 import { fenAt, type EvidenceLine, type GameEvidence, type GameLine, type PositionEvidence } from '@/classification/evidence';
 import { explain, type Explanation } from '@/classification/explain';
+import { atLevel, levelOf } from '@/classification/level';
 import { lineOfTree } from '@/library/record';
 import type { ReviewRecord } from '@/library/types';
 import type { ReviewProgress } from '@/review/run';
@@ -19,6 +21,8 @@ export type ReviewState = 'none' | 'waiting' | 'running' | 'partial' | 'done';
 /** The review of the open game: one source for the board, the move list, the graph and the statistics. */
 export interface GameAnalysis {
   line: GameLine;
+  /** The limits from the settings, at the level of this game. */
+  config: ClassificationConfig;
   evidence: GameEvidence | null;
   /** Entry 0 is the first move. */
   verdicts: readonly (MoveVerdict | null)[];
@@ -59,7 +63,9 @@ function useOpeningBook(): OpeningBook | null {
 export function AnalysisProvider({ children }: { children: ReactNode }) {
   const line = useGameLine();
   const recordId = useGame((state) => state.info.recordId);
-  const config = useSettings((state) => state.classification);
+  const level = useGame((state) => levelOf(state.info.headers));
+  const limits = useSettings((state) => state.classification);
+  const config = useMemo(() => atLevel(limits, level), [limits, level]);
   const { job, queue, failures, revision } = useReviews();
   const book = useOpeningBook();
 
@@ -91,6 +97,7 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
     const state: ReviewState = running ? 'running' : recordId && queue.includes(recordId) ? 'waiting' : saved?.complete ? 'done' : saved ? 'partial' : 'none';
     return {
       line,
+      config,
       evidence,
       verdicts,
       stats,
@@ -167,8 +174,7 @@ export interface CurrentVerdict {
 
 /** The verdict for the move that led to the current position. Moves in side lines are judged from live analysis. */
 export function useCurrentVerdict(): CurrentVerdict | null {
-  const { verdicts, explainMove, evidence } = useAnalysis();
-  const config = useSettings((state) => state.classification);
+  const { verdicts, explainMove, evidence, config } = useAnalysis();
   const { node, inGame, lines, depth } = usePositionView();
   const tree = useGame((state) => state.tree);
 

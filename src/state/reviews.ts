@@ -3,6 +3,7 @@ import { followBook, loadBook } from '@/chess/openings';
 import { gameNodes } from '@/chess/tree';
 import { classifyGame } from '@/classification/classify';
 import { fenAt, type GameEvidence, type GameLine } from '@/classification/evidence';
+import { atLevel, levelOf } from '@/classification/level';
 import { EnginePool } from '@/engine/pool';
 import { workerTransport } from '@/engine/transport';
 import { lineOfTree, readRecord } from '@/library/record';
@@ -132,13 +133,13 @@ let working = false;
 
 const analysedShare = ({ positions }: GameEvidence) => positions.filter((position) => position !== null).length / Math.max(1, positions.length);
 
-/** Turns evidence into the figures the library lists, with the classification limits that apply now. */
+/** Turns evidence into the figures the library lists, with the classification limits that apply to the game now. */
 async function summaryFor(record: GameRecord, review: Pick<ReviewRecord, 'evidence' | 'settings'>): Promise<ReviewSummary> {
   const { tree } = readRecord(record);
   const line = lineOfTree(tree);
   const { evidence } = review;
   const { bookPlies, opening } = followBook(await loadBook(), Array.from({ length: line.moves.length + 1 }, (_, ply) => fenAt(line, ply)));
-  const { classification: config } = useSettings.getState();
+  const config = atLevel(useSettings.getState().classification, levelOf(record.headers));
   const verdicts = classifyGame({ line, evidence, bookPlies, config });
   return summarize({
     line,
@@ -153,6 +154,14 @@ async function summaryFor(record: GameRecord, review: Pick<ReviewRecord, 'eviden
   });
 }
 
+/** Computes the stored figures of a reviewed game again. False when there is nothing to compute them from. */
+export async function refreshFigures(game: GameRecord): Promise<boolean> {
+  const review = await library.review(game.id);
+  if (!review) return false;
+  await useLibrary.getState().update(game.id, { review: await summaryFor(game, review) });
+  return true;
+}
+
 /**
  * Recomputes the stored figures of reviewed games, after the classification limits or the formulas have
  * changed. The engine is not needed for this. Games are done one by one, so the page stays responsive.
@@ -162,10 +171,7 @@ async function refreshSummaries(isOutdated: (summary: ReviewSummary) => boolean,
   for (const game of useLibrary.getState().games ?? []) {
     if (signal?.aborted) break;
     if (!game.review || !isOutdated(game.review)) continue;
-    const review = await library.review(game.id);
-    if (!review) continue;
-    await useLibrary.getState().update(game.id, { review: await summaryFor(game, review) });
-    refreshed++;
+    if (await refreshFigures(game)) refreshed++;
     await new Promise((resolve) => setTimeout(resolve));
   }
   return refreshed;

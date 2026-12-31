@@ -19,9 +19,11 @@ import {
 } from '@/chess/tree';
 import { sidesOf } from '@/library/insights';
 import type { GameLine } from '@/classification/evidence';
+import { levelOf } from '@/classification/level';
 import { fingerprintOf, lineOfTree, readRecord } from '@/library/record';
 import type { GameRecord, GameSite } from '@/library/types';
 import { library, useLibrary } from './library';
+import { refreshFigures } from './reviews';
 import { useSettings } from './settings';
 
 /** Why the position on the board changed last. The interface uses it to choose sounds and effects. */
@@ -214,6 +216,10 @@ async function writeBack({ info, tree }: Saved): Promise<void> {
     // The old figures described other moves.
     ...(changed ? { review: null } : {}),
   });
+  // The labels depend on the ratings, and the figures count the labels.
+  if (!changed && stored.review && levelOf(stored.headers) !== levelOf(info.headers)) {
+    await refreshFigures({ ...stored, headers: info.headers });
+  }
 }
 
 /** Saves a waiting change now instead of a moment later. */

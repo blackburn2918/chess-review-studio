@@ -11,6 +11,12 @@ describe('games with the labels of Chess.com', () => {
     expect(read('all', '1. e4 {Book} e5 {Great} 2. Nf3 {Forced}')).toMatchObject({ id: 'test', title: 'A - B', complete: true, labels: ['book', 'great', 'best'] });
   });
 
+  it('are judged at the level of their players', () => {
+    const rated = pgn('notable', '1. a3').replace('[Labels', '[WhiteElo "2500"]\n[BlackElo "2300"]\n[Labels');
+    expect(readLabelledGames(rated)[0]!.level).toBe(2400);
+    expect(read('notable', '1. a3').level).toBeNull();
+  });
+
   it('may lack labels only where Chess.com showed just the notable ones', () => {
     expect(read('notable', '1. e4 e5 {Great}')).toMatchObject({ complete: false, labels: [undefined, 'great'] });
     expect(() => read('all', '1. e4 {Book} e5')).toThrow('test, 1...e5: the label is missing');
@@ -91,7 +97,7 @@ describe('the games in data/labels', () => {
   it.each([
     ['rapid-475-455', { theirs: 4, right: 4, extra: 0 }],
     ['byrne-fischer-1956', { theirs: 1, right: 1, extra: 0 }],
-    ['kasparov-topalov-1999', { theirs: 11, right: 6, extra: 4 }],
+    ['kasparov-topalov-1999', { theirs: 11, right: 7, extra: 4 }],
   ])('%s: Great', async (id, great) => expect((await compare(id)).counts.great).toEqual(great));
 
   it('agree on this many labels where all of them are known', async () => {

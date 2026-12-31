@@ -5,6 +5,7 @@ import { classifyGame, MOVE_CLASSES, type MoveClass } from '@/classification/cla
 import { DEFAULT_CLASSIFICATION } from '@/classification/config';
 import { fenAt, type GameEvidence, type GameLine } from '@/classification/evidence';
 import { CLASS_NAME, moveText } from '@/classification/explain';
+import { atLevel, levelOf } from '@/classification/level';
 import { lineOfTree } from '@/library/record';
 
 /** A game with the labels that Chess.com's Game Review gave its moves. data/labels/README.md describes the format. */
@@ -13,6 +14,8 @@ export interface LabelledGame {
   id: string;
   title: string;
   line: GameLine;
+  /** What the ratings say, see levelOf. */
+  level: number | null;
   /** Whether every move has a label. Otherwise Chess.com's list showed only the notable ones. */
   complete: boolean;
   labels: Label[];
@@ -74,7 +77,7 @@ export function readLabelledGames(pgn: string): LabelledGame[] {
         if (complete && !label) throw new Error(`${id}, ${moveText(move!)}: the label is missing`);
         return label;
       });
-    return { id, title, line: lineOfTree(tree), complete, labels };
+    return { id, title, line: lineOfTree(tree), level: levelOf(headers), complete, labels };
   });
 }
 
@@ -82,10 +85,10 @@ export function readLabelledGames(pgn: string): LabelledGame[] {
 export const fits = ({ line: { moves } }: LabelledGame, stored: StoredEvidence): boolean =>
   stored.positions.length === moves.length + 1 && stored.moves.length === moves.length && moves.every((move, index) => move.uci === stored.moves[index]);
 
-/** The app's own labels for a game, with the standard limits. */
-export function classify({ id, line }: LabelledGame, evidence: GameEvidence, book: OpeningBook): MoveClass[] {
+/** The app's own labels for a game, with the standard limits at its level. */
+export function classify({ id, line, level }: LabelledGame, evidence: GameEvidence, book: OpeningBook): MoveClass[] {
   const { bookPlies } = followBook(book, Array.from({ length: line.moves.length + 1 }, (_, ply) => fenAt(line, ply)));
-  return classifyGame({ line, evidence, bookPlies, config: DEFAULT_CLASSIFICATION }).map((verdict, index) => {
+  return classifyGame({ line, evidence, bookPlies, config: atLevel(DEFAULT_CLASSIFICATION, level) }).map((verdict, index) => {
     if (!verdict) throw new Error(`${id}, ${moveText(line.moves[index]!)}: the engine's output is missing`);
     return verdict.kind;
   });

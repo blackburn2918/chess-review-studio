@@ -174,7 +174,7 @@ export function SettingsPage() {
         <Row label="Arrow for the best move"><Toggle label="Arrow for the best move" checked={live.arrow} onChange={(arrow) => updateGroup('live', { arrow })} /></Row>
       </Section>
 
-      <Section title="Classification" note="Expected points run from 0 (lost) to 1 (won). The first four limits are the ones Chess.com publishes. Changes apply to all reviewed games at once, without a new analysis.">
+      <Section title="Classification" note="Expected points run from 0 (lost) to 1 (won). The stronger the players of a game, the more the same evaluation counts. The first four limits are the ones Chess.com publishes. Changes apply to all reviewed games at once, without a new analysis.">
         {LIMIT_GROUPS.map((group) => (
           <fieldset key={group.title} className="space-y-3">
             <legend className="mb-2 font-semibold">{group.title}</legend>

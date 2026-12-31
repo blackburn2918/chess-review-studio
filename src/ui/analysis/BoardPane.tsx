@@ -2,7 +2,7 @@ import { ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, FlipVertical2, Pa
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { parseUci } from '@/chess/position';
 import { nodeOf } from '@/chess/tree';
-import { useCurrentVerdict, usePositionView } from '@/state/analysis';
+import { useAnalysis, useCurrentVerdict, usePositionView } from '@/state/analysis';
 import { currentNode, useGame } from '@/state/game';
 import { ANIMATION_MS, useSettings } from '@/state/settings';
 import { Board } from '../board/Board';
@@ -23,6 +23,7 @@ export function BoardPane() {
   const node = useGame(currentNode);
   const { tree, orientation, arrival, visit, play, goTo, forward, back, first, last, flip, setMarkers } = useGame();
   const settings = useSettings();
+  const { config } = useAnalysis();
   const { lines } = usePositionView();
   const current = useCurrentVerdict();
   const [playing, setPlaying] = useState(false);
@@ -94,7 +95,7 @@ export function BoardPane() {
     <section aria-label="Board" className="board-column">
       <PlayerStrip color={top} />
       <div className="board-frame">
-        <EvalBar score={lines[0]?.score ?? null} orientation={orientation} curve={settings.classification.curve} />
+        <EvalBar score={lines[0]?.score ?? null} orientation={orientation} curve={config.curve} />
         <div className="relative min-w-0 flex-1" style={{ containerType: 'inline-size' }}>
           <Board
             fen={node.fen}

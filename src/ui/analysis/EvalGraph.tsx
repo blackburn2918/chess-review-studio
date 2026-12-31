@@ -7,7 +7,6 @@ import type { Score } from '@/engine/types';
 import { useAnalysis } from '@/state/analysis';
 import { useGame } from '@/state/game';
 import { branchPoint } from '@/chess/tree';
-import { useSettings } from '@/state/settings';
 import { ClassBadge, ClassSymbol } from '../components/ClassBadge';
 import { classColor } from '../components/classes';
 
@@ -45,8 +44,7 @@ const PLOT = { left: 46, right: 12, top: 10, axis: 22 };
 
 /** White's winning chances over the game. The light area is White's share, the dark one Black's. */
 export function EvalGraph() {
-  const { line, evidence, verdicts, stats } = useAnalysis();
-  const curve = useSettings((state) => state.classification.curve);
+  const { line, evidence, verdicts, stats, config: { curve } } = useAnalysis();
   const currentPly = useGame((state) => branchPoint(state.tree, state.currentId).ply);
 
   const points = useMemo(
