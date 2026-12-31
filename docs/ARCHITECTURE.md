@@ -165,7 +165,17 @@ engine's own line (what is lost, what was missed, which tactic).
   a reload, without errors. The full engine gave the same figures as in Chromium. With two small engines in the review and a third for the live
   board the page took up to 680 MB, with one full engine and another for the live board 1,320 MB.
 
-None of this says how much memory a real iPhone or iPad allows. How the sounds sound was not checked either, only that they play without errors. Dropping a file was tried with a simulated drop, not by dragging one out of a
+None of this says how much memory a real iPhone or iPad allows.
+
+The Android app has not been seen working on a phone. What was tried:
+
+- The files of the signed package were shown to headless Chromium under the app's own address, with a stand-in for the Android side: the full engine from
+  the package, a review, the back gesture, a PDF report that arrived whole, the screen kept on during the review, and the change to the small engine after
+  Android has ended the page.
+- Google's linter passes without a warning. The shrunk package still contains every method that the page and Android call.
+- The emulator with Android 16 had to run without hardware acceleration. The app was installed there and opened with its icon, and then Android's WebView
+  itself ended with an error about a minute after it was started. An empty test app with nothing but a WebView ended at the same address of the same
+  library. So this says nothing about the app, and the page has not been seen inside of it. How the sounds sound was not checked either, only that they play without errors. Dropping a file was tried with a simulated drop, not by dragging one out of a
 file manager.
 
 What turned out differently from the plan:

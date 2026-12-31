@@ -46,11 +46,12 @@ Reply in English or Hinglish (Hindi in Roman script). Never use Devanagari.
 
 ## State on 2026-12-31
 
-- All features of the original specification are built, and all 432 tests pass. The app was tried in Firefox and in the Chromium pane of
+- All features of the original specification are built, and all 444 tests pass. The app was tried in Firefox and in the Chromium pane of
   the Claude desktop app, everything about the labels since then (Great, Book, level, mates) only in headless Chromium.
 - The website is ready but not online yet. The user has to make the repository public and to switch Pages on (Settings, Pages, Source "GitHub
   Actions"), because a cloud session may not change settings on GitHub. After that a push to `main` puts it online.
-- The user asked for an Android app, too. The website can be installed there from Chrome's menu. An APK was offered and is not decided.
+- The Android app is built (folder `android`), version 0.1.0. Nobody has reported yet whether it works on a real phone, and how fast its engine is there.
+  If it is too slow, a native Stockfish would be the next step. The user has the key files.
 - The same label as on Chess.com: 66.6% in 18 games of players rated mostly 390 to 830 (63.4% with the first version), 60.1% in 16 games of
   titled players (54.1%).
 - Next: Chess.com's Mistakes. 43% of them do not follow from the points, perhaps because it matters whether the move loses material. After
