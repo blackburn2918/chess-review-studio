@@ -1,7 +1,7 @@
 # Chess Review Studio
 
 A chess analysis app that runs in the browser, modelled on Chess.com's Game Review. React 19, TypeScript, Vite, Tailwind, and
-Stockfish 18 with its full networks as WebAssembly. Everything stays on the user's computer.
+Stockfish 18 with its full networks as WebAssembly. Everything stays on the user's device.
 
 ## Talking to the user
 
@@ -12,6 +12,8 @@ Reply in English or Hinglish (Hindi in Roman script). Never use Devanagari.
 - `npm install` also copies the engine (113 MB per build) from the `stockfish` package to `public/engine`. That folder is not in git.
 - `npm run dev` serves http://localhost:5273, `npm start` builds and serves http://localhost:5274. Each address has its own library
   of games in the browser.
+- A push to `main` publishes the app at https://blackburn2918.github.io/chess-review-studio/ (`.github/workflows/website.yml`). So nothing goes to
+  `main` without a passed `npm run check` and the user's word. Phones and tablets start with the small engine there (`src/state/device.ts`).
 - `npm run check` runs types, lint and all tests in about 80 seconds. Run it after every change. The integration tests start up to four
   real engines, each of which takes several hundred MB of memory.
 - `npm run fit:accuracy` and `npm run fit:performance` repeat the two fits behind the formulas.

@@ -4,6 +4,7 @@ import { parseFen } from '@/chess/position';
 import { gameNodes } from '@/chess/tree';
 import { importLink, MAX_GAMES, PlayerNeeded, readFileText, readPgnText, recogniseLink, type ImportedGame, type Source } from '@/importers';
 import { dateOf, titleOf } from '@/library/record';
+import { isHandheld } from '@/state/device';
 import { describeError } from '@/state/errors';
 import { useGame } from '@/state/game';
 import { useSettings } from '@/state/settings';
@@ -161,7 +162,8 @@ export function ImportDialog({ dropped, onClose }: { dropped: readonly File[]; o
           <input
             ref={files}
             type="file"
-            accept=".pgn,.txt,application/x-chess-pgn,text/plain"
+            // Safari on a phone knows no ".pgn" and would let only the text files be chosen.
+            accept={isHandheld() ? undefined : '.pgn,.txt,application/x-chess-pgn,text/plain'}
             multiple
             hidden
             onChange={(event) => {

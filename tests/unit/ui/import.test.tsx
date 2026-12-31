@@ -67,6 +67,17 @@ describe('import dialog', () => {
     expect(rest()).toBe('and 2300 more, which are not selected');
   }, 30_000);
 
+  it('lets every file be chosen on a phone, because Safari there greys out the endings it does not know', () => {
+    const accepted = () => document.querySelector('input[type=file]')!.getAttribute('accept');
+    openImport();
+    expect(accepted()).toContain('.pgn');
+    cleanup();
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(pointer: coarse)' }));
+    openImport();
+    expect(accepted()).toBeNull();
+    vi.unstubAllGlobals();
+  });
+
   it('stays open when the file chooser is closed without a choice', () => {
     const { chooser, container } = openImport();
     fireEvent(chooser, new Event('cancel', { bubbles: true }));

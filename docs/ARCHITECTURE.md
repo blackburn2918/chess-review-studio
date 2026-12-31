@@ -150,9 +150,18 @@ engine's own line (what is lost, what was missed, which tactic).
 | 8 | Exports, search, recurring mistakes | Exported PGN read back with the same moves and without problems; two PDF reports rendered and looked at |
 | 9 | Full pass | All tests; on the final production build in Firefox: import from files, a dropped file, both kinds of link and by hand, the review of an 87-move game, both exports, search, deleting, settings, a file with 5,000 games, a browser storage that is full, and leaving the page while the engine runs; most of this also on the development build; the main paths in the desktop app's Chromium pane |
 
-**Not checked:** Safari, a regular Chrome or Edge, real phones and tablets, and machines with little memory. At the size of an iPad,
-upright and on its side, the analysis page fitted in headless Chromium, and pieces could be moved by tapping and by dragging. That says
-nothing about Safari or about the memory of a real iPad. How the sounds sound was not checked either, only that they play without errors. Dropping a file was tried with a simulated drop, not by dragging one out of a
+**Not checked:** Safari itself, a regular Chrome or Edge, real phones and tablets, and machines with little memory. What was tried instead:
+
+- At the size of an iPad, upright and on its side, the analysis page fitted in headless Chromium, and pieces could be moved by tapping and by
+  dragging. At six widths from 360 to 1440 pixels the library showed the names of the players, and no label of a move was cut off.
+- The website was served the way GitHub Pages does it, from a folder and without the headers for threads, and visited with headless Chromium as an
+  iPhone and as a computer: import, review, a connection on which the full engine took 75 seconds to arrive, and a second visit that did not
+  load it again.
+- The same with WebKitGTK 2.52.6 on Linux, which shares its engine with Safari: import, a review with the small and with the full engine, and
+  a reload, without errors. The full engine gave the same figures as in Chromium. With two small engines in the review and a third for the live
+  board the page took up to 680 MB, with one full engine and another for the live board 1,320 MB.
+
+None of this says how much memory a real iPhone or iPad allows. How the sounds sound was not checked either, only that they play without errors. Dropping a file was tried with a simulated drop, not by dragging one out of a
 file manager.
 
 What turned out differently from the plan:
@@ -184,6 +193,10 @@ What turned out differently from the plan:
   simply unknown. 77,696 published moves with Chess.com's own evaluations then showed that the curve gets steeper with the level of the
   game, and that forced mates have rules of their own. Both are built in. In games of titled players 60% of the labels are the same now, 54% with
   the first version. The rules for mates were checked with the finished code against 2,057 of those moves, 1,979 of them right.
+- **The app is a website now**, which was not planned. A page that anyone can open has other problems than one on the own computer: the engine's file was
+  loaded again on every visit, a connection under 15 Mbit/s was taken for an engine that does not start, and a phone would have run up to
+  four engines of 600 MB. The library had no room for the names of the players on a phone. All of this is solved and has tests, except for the
+  layout, which was measured in a browser.
 - **Errors that nothing had caught** were invisible: a full disk made saving fail without a word, and a page that could not be loaded stayed
   empty. Both now say what happened.
 
@@ -195,9 +208,9 @@ What turned out differently from the plan:
 2. **A Chess.com game URL needs one player's username.** The documented API has no lookup by game id.
    Saved usernames are tried automatically.
 3. **One game cannot reveal a rating.** The estimate is a comparison with typical games, with a wide range.
-4. **Memory**: about 570 MB per review engine. The number of engines is chosen from the machine and is a setting.
+4. **Memory**: about 570 MB per review engine, 190 MB for a small one. The number of engines is chosen from the machine and is a setting.
 5. **Multi-threading needs cross-origin isolation headers.** The included dev and preview servers send
-   them. Other hosts must too, or the app uses the single-threaded build.
+   them. Other hosts must too, or the app uses the single-threaded build. GitHub Pages cannot send them.
 6. **Standard chess only**, including custom start positions. No Chess960 or variants.
 7. **The library lives in this browser.** Clearing site data deletes it, so there is a full export.
 8. Stockfish 19 has been released since (September 2026). This project uses 18 because the brief asks for it;

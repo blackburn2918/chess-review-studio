@@ -13,7 +13,8 @@
 **Stockfish** runs as a separate program inside a Web Worker and talks to the app through the UCI text
 protocol. Its files are not modified. The licence text is served next to them as `engine/COPYING.txt`. The source code
 of this exact version is at <https://github.com/nmrugg/stockfish.js>. Whoever passes on a build of this app
-also passes on Stockfish and has to follow its licence.
+also passes on Stockfish and has to follow its licence. The website at <https://blackburn2918.github.io/chess-review-studio/>
+does that too. Its settings page links to the licence text and to the source code.
 
 **Published methods.** The rule for the phases of a game follows `Divider` from
 [scalachess](https://github.com/lichess-org/scalachess) (MIT licence, Copyright (c) 2012-2014 Thibault Duplessis).
