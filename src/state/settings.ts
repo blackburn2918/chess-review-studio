@@ -54,7 +54,7 @@ export interface Settings {
   live: LiveSettings;
   review: ReviewPreferences;
   classification: ClassificationConfig;
-  /** Names the user plays under. They are only used on this computer, to find the user's own games. */
+  /** Names the user plays under. They are only used on this device, to find the user's own games. */
   names: string[];
   chessComName: string;
 }

@@ -12,6 +12,8 @@ const isolation = {
 const alias = { '@': fileURLToPath(new URL('./src', import.meta.url)) };
 
 export default defineConfig({
+  // All addresses are relative, because GitHub Pages serves the app from a folder.
+  base: './',
   plugins: [react(), tailwindcss()],
   resolve: { alias },
   // Loaded on demand by the app. Without this list the development server would discover them late and

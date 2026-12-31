@@ -66,7 +66,7 @@ export function LibraryPage() {
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="page-title">Library</h1>
-          <p className="text-ink-3">{games === null ? 'Loading' : plural(games.length, 'game')} on this computer</p>
+          <p className="text-ink-3">{games === null ? 'Loading' : plural(games.length, 'game')} on this device</p>
         </div>
         <Button look="primary" icon={<FolderInput size={16} />} onClick={() => open('import')}>Import games</Button>
       </header>
@@ -191,7 +191,7 @@ export function LibraryPage() {
           width={440}
           footer={<><Button onClick={() => setConfirming(null)}>Cancel</Button><Button look="danger" onClick={() => void deleteGames(confirming)}>Delete {plural(confirming.length, 'game')}</Button></>}
         >
-          <p className="text-ink-2">The {confirming.length === 1 ? 'game and its review' : 'games and their reviews'} will be removed from this computer. This cannot be undone.</p>
+          <p className="text-ink-2">The {confirming.length === 1 ? 'game and its review' : 'games and their reviews'} will be removed from this device. This cannot be undone.</p>
         </Dialog>
       )}
     </div>

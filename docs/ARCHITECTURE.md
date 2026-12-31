@@ -52,7 +52,7 @@ review. The cost is memory, about 570 MB per engine.
 | Module | Owns | May not import |
 | --- | --- | --- |
 | `src/chess` | Rules (chess.js), game tree, PGN reader, openings, phases, attack maps, exchange evaluation | everything below |
-| `src/engine` | UCI parsing, one-engine client, pool, live analysis, worker transports | UI, classification |
+| `src/engine` | UCI parsing, one-engine client, pool, live analysis, worker transports, loading and keeping the engine's file | UI, classification |
 | `src/classification` | Expected points, thresholds, the level of a game, forced mates, sacrifice and tactic detection, the eleven classes, explanations | UI, engine |
 | `src/review` | Which searches to run, resume and cancel, accuracy, phases, performance estimate | UI |
 | `src/importers`, `src/exporters` | Lichess, Chess.com, PGN text, annotated PGN, PDF | UI |
@@ -85,6 +85,8 @@ Three decisions carry most of the weight:
 - The page loads the 113 MB engine file once and gives the compiled result to every engine. When engines loaded it
   themselves, Chromium completed only one of several downloads at a time and the others failed (`ERR_CACHE_WRITE_FAILURE`).
 - An engine that cannot start holds nothing up: it takes no work before it runs, and the others take over what it leaves behind.
+- On a website the file is on its way for as long as the connection takes. The time that an engine has for starting counts from when the file is
+  there. A download is given up only when nothing has arrived for 45 seconds.
 - Multi-threaded build fails to start: fall back to the full single-threaded build, and say so.
 - Results are saved while the review runs. Closing the tab or pressing Stop loses nothing; the review
   resumes with the positions that are still missing.

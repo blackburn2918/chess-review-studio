@@ -3,9 +3,10 @@ import { useEffect, useId, useState, type ReactNode } from 'react';
 import { DEFAULT_CLASSIFICATION, type ClassificationConfig } from '@/classification/config';
 import { canUseThreads } from '@/engine/transport';
 import { STRENGTHS, type Strength } from '@/review/settings';
+import { isHandheld, isOnHomeScreen } from '@/state/device';
 import { useGame } from '@/state/game';
 import { useLibrary } from '@/state/library';
-import { autoThreads, useLive } from '@/state/live';
+import { autoThreads, ENGINE_BASE, useLive } from '@/state/live';
 import { autoEngines } from '@/state/reviews';
 import { useSettings, type AnimationSpeed, type BoardTheme, type EffectLevel, type ThemeChoice } from '@/state/settings';
 import { Button, fieldClass, IconButton, NumberField, Segmented, Select, Toggle } from '../components/controls';
@@ -151,7 +152,7 @@ export function SettingsPage() {
         <Row label="Review at once" hint="Start as soon as a single game is imported"><Toggle label="Review at once" checked={review.auto} onChange={(auto) => updateGroup('review', { auto })} /></Row>
       </Section>
 
-      <Section title="Live engine" note={`${engineName || 'Stockfish 18'}, running on this computer.${threads ? '' : ' This page was opened without the headers that threads need, so it uses one thread.'}`}>
+      <Section title="Live engine" note={`${engineName || 'Stockfish 18'}, running on this device.${threads ? '' : ' This page was opened without the headers that threads need, so it uses one thread.'}`}>
         <Row label="Networks" hint={engine.net === 'full' ? 'The official networks of Stockfish 18, 113 MB' : 'A small network of 7 MB. Clearly weaker: use it only when memory is short.'}>
           <Segmented<'full' | 'lite'> label="Networks" value={engine.net} onChange={(net) => updateGroup('engine', { net })} options={[{ value: 'full', label: 'Full' }, { value: 'lite', label: 'Lite' }]} />
         </Row>
@@ -192,7 +193,7 @@ export function SettingsPage() {
         <Button icon={<RotateCcw size={15} />} onClick={() => updateClassification(DEFAULT_CLASSIFICATION)}>Back to the standard limits</Button>
       </Section>
 
-      <Section title="You" note="Used on this computer only: to turn the board to your side, to look up your games, and to find your recurring mistakes.">
+      <Section title="You" note="Used on this device only: to turn the board to your side, to look up your games, and to find your recurring mistakes.">
         <Names />
         <Row label="Chess.com username" hint="Lets you import your own games from a link alone">
           <input aria-label="Chess.com username" defaultValue={settings.chessComName} onBlur={(event) => update({ chessComName: event.target.value.trim() })} autoComplete="off" spellCheck={false} className={`!w-56 ${fieldClass}`} />
@@ -203,8 +204,9 @@ export function SettingsPage() {
 
       <Section title="About">
         <div className="space-y-2 leading-relaxed text-ink-2">
-          <p>Chess Review Studio works on your computer. It contacts Lichess or Chess.com only when you import a game from them, and it is not connected with either of them.</p>
-          <p>The engine is Stockfish 18 by the Stockfish developers, in the WebAssembly port by Nathan Rugg, under the GNU General Public License, version 3. Classes, accuracy and the performance estimate are this app's own calculations from published formulas. They will differ from what other sites show.</p>
+          <p>Chess Review Studio works on your own device. It contacts Lichess or Chess.com only when you import a game from them, and it is not connected with either of them.</p>
+          <p>The engine is Stockfish 18 by the Stockfish developers, in the WebAssembly port by Nathan Rugg, under the <Outside href={`${ENGINE_BASE}engine/COPYING.txt`}>GNU General Public License, version 3</Outside>. Here is <Outside href="https://github.com/nmrugg/stockfish.js">its source code</Outside>.</p>
+          <p>The <Outside href="https://github.com/blackburn2918/chess-review-studio">source code of this app</Outside> comes with a list of everything else that it uses. Classes, accuracy and the performance estimate are this app's own calculations from published formulas. They will differ from what other sites show.</p>
         </div>
       </Section>
 
@@ -215,6 +217,10 @@ export function SettingsPage() {
       )}
     </div>
   );
+}
+
+function Outside({ href, children }: { href: string; children: ReactNode }) {
+  return <a href={href} target="_blank" rel="noreferrer" className="underline decoration-line-strong underline-offset-2 hover:text-ink">{children}</a>;
 }
 
 function Names() {
@@ -245,6 +251,9 @@ function Names() {
   );
 }
 
+/** Safari does this to every page, but not to those on the Home Screen. */
+const HOME_SCREEN_NOTE = ' On an iPhone or iPad, put this page on the Home Screen and import your games there: Safari deletes the data of a page after seven days of use without a visit.';
+
 function DataSection() {
   const { games, remove } = useLibrary();
   const [confirming, setConfirming] = useState(false);
@@ -258,7 +267,7 @@ function DataSection() {
   }, [count]);
 
   return (
-    <Section title="Your games" note="Games and reviews are stored in this browser. Clearing the browser's data for this page deletes them, so keep an export of what matters.">
+    <Section title="Your games" note={`Games and reviews are stored in this browser. Clearing the browser's data for this page deletes them, so keep an export of what matters.${isHandheld() && !isOnHomeScreen() ? HOME_SCREEN_NOTE : ''}`}>
       <Row label={`${count} ${count === 1 ? 'game' : 'games'} in the library`} hint={usage ? `${usage} used` : undefined}>
         <div className="flex gap-2">
           <Button icon={<Download size={16} />} disabled={count === 0} onClick={() => downloadFile('chess-review-studio.pgn', (games ?? []).map((game) => game.pgn).join('\n'), 'application/x-chess-pgn')}>Export all</Button>
@@ -285,7 +294,7 @@ function DataSection() {
             </>
           }
         >
-          <p className="text-ink-2">Every game and every review will be removed from this computer. This cannot be undone.</p>
+          <p className="text-ink-2">Every game and every review will be removed from this device. This cannot be undone.</p>
         </Dialog>
       )}
     </Section>

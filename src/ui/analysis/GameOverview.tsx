@@ -37,7 +37,7 @@ export function GameOverview() {
     return (
       <div className="flex h-full flex-col">
         <p className="font-serif text-[15.5px] leading-relaxed text-ink-2">
-          {titleOf({ headers: info.headers })}, {Math.ceil(line.moves.length / 2)} moves{info.result !== '*' && `, ${info.result}`}. A review looks at every move with Stockfish 18 on this computer and explains what it finds.
+          {titleOf({ headers: info.headers })}, {Math.ceil(line.moves.length / 2)} moves{info.result !== '*' && `, ${info.result}`}. A review looks at every move with Stockfish 18 on this device and explains what it finds.
         </p>
         {comment && <p className="mt-2 border-l-2 border-line-strong pl-3 font-serif text-ink-2 italic">{comment}</p>}
         <div className="mt-auto pt-3"><Button icon={<ArrowRight size={15} />} onClick={forward}>Go through the moves</Button></div>

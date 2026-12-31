@@ -1,15 +1,31 @@
 # Chess Review Studio
 
-Review your chess games with Stockfish 18 on your own computer. Import a game, and the app looks at every
+Review your chess games with Stockfish 18 on your own device. Import a game, and the app looks at every
 move, says how good it was and why, shows what would have been better, and finds the mistakes that keep
 coming back.
+
+**Open it in the browser: <https://blackburn2918.github.io/chess-review-studio/>**
 
 Everything runs in the browser. There is no account, no server and no subscription. The app goes online only
 when you ask it to fetch a game from Lichess or Chess.com.
 
 ![The analysis page with a brilliant move by Kasparov](docs/images/analysis.png)
 
-## Start
+## On the web
+
+The page above is this app, always as it is in the `main` branch. There is nothing to install. The engine runs in your browser and your games stay
+there; the page only delivers its files.
+
+- **The first visit loads the engine:** 113 MB on a computer, 7 MB on a phone or a tablet. After that the page keeps it.
+- **On an iPhone or iPad**, open the page in Safari, tap *Share* and *Add to Home Screen*, and use it from there. Import your games there and
+  not in Safari, because the two do not share them. Safari also deletes the data of a page after seven days of use without a visit, but
+  not that of apps on the Home Screen. **On Android**, Chrome offers *Install app* or *Add to Home screen* in its menu.
+- **Phones and tablets start with the small engine**, because a page may use little memory there. Its labels differ a little from those of the full
+  one ([how much](docs/CLASSIFICATION.md#the-small-engine)). *Settings, Live engine, Networks* changes it for the live board and for reviews.
+- The live engine uses one thread there. The headers that threads need cannot be set on GitHub Pages.
+- Every browser has a library of its own. *Settings, Your games, Export all* saves the games as PGN, to import them somewhere else.
+
+## On your own computer
 
 You need [Node.js](https://nodejs.org) 22.12 or newer and a current browser. The app was tested in Firefox 161 and in the
 Chromium browser of the Claude desktop app. Chrome and Edge are built on Chromium too, but were not tried, and neither was Safari.
@@ -35,8 +51,8 @@ This builds the app and opens it at <http://localhost:5274>. The two addresses h
 browsers keep the data of every address apart. For the same reason the app never moves to another port by
 itself: if one is taken, the start stops with a message. Usually the app is then already running.
 
-**Memory:** every review engine needs about 600 MB. The app picks one to four of them from what the browser
-says about the machine, and the number can be changed in the settings.
+**Memory:** every review engine needs about 600 MB, or 200 MB with the small one. The app picks one to four of them from what the
+browser says about the machine, and the number can be changed in the settings.
 
 ## Use
 
@@ -96,7 +112,7 @@ reproduce their analysis.
 
 ## The engine
 
-The app uses the full Stockfish 18 networks, not a reduced version. Its bench signature is identical to the
+On a computer the app uses the full Stockfish 18 networks, not a reduced version. Its bench signature is identical to the
 official release (2,050,811 nodes), and a test checks this. The live board uses several threads. Reviews use
 several single-threaded engines side by side, which is faster for whole games and makes every review repeatable:
 the same game and settings give the same result, to the last digit.
@@ -113,7 +129,8 @@ Cross-Origin-Embedder-Policy: require-corp
 ```
 
 If you put the `dist` folder on another web server, configure them there. Without them everything still works,
-with one thread for the live board.
+with one thread for the live board. The folder can be served from any address, also from a folder below it.
+[.github/workflows/website.yml](.github/workflows/website.yml) puts it on GitHub Pages whenever `main` changes.
 
 ## Good to know
 

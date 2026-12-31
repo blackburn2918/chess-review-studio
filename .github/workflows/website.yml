@@ -1,0 +1,40 @@
+# Puts the app on https://blackburn2918.github.io/chess-review-studio/ whenever main changes.
+# Pages has to be switched on once: Settings, Pages, Source "GitHub Actions".
+name: Website
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Only the newest version matters.
+concurrency:
+  group: website
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      # The build with several threads needs headers that GitHub Pages does not send. The app never asks for it here.
+      - run: rm dist/engine/stockfish-18.js dist/engine/stockfish-18.wasm
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+      - id: publish
+        uses: actions/deploy-pages@v4
