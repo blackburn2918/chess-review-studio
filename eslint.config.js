@@ -29,7 +29,7 @@ const layer = (folder, forbidden, packages = ['react', 'react-dom', 'zustand']) 
 const ui = ['state', 'ui'];
 
 export default tseslint.config(
-  { ignores: ['dist', 'node_modules', 'public/engine', 'coverage'] },
+  { ignores: ['dist', 'node_modules', 'public/engine', 'coverage', 'android'] },
   js.configs.recommended,
   ...tseslint.configs.strict,
   {
