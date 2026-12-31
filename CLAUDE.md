@@ -14,6 +14,9 @@ Reply in English or Hinglish (Hindi in Roman script). Never use Devanagari.
   of games in the browser.
 - A push to `main` publishes the app at https://blackburn2918.github.io/chess-review-studio/ (`.github/workflows/website.yml`). So nothing goes to
   `main` without a passed `npm run check` and the user's word. Phones and tablets start with the small engine there (`src/state/device.ts`).
+- `npm run build:android` builds the signed APK (`android/README.md`). It needs the Android SDK, in a cloud session the environment "chess-review-studio",
+  which may reach dl.google.com, and the user's two key files in `android/`: ask for them, never make a new key. Without the same key a phone does not
+  accept the new version. Raise `version` in `package.json` before each build that the user gets.
 - `npm run check` runs types, lint and all tests in about 80 seconds. Run it after every change. The integration tests start up to four
   real engines, each of which takes several hundred MB of memory.
 - `npm run fit:accuracy` and `npm run fit:performance` repeat the two fits behind the formulas.

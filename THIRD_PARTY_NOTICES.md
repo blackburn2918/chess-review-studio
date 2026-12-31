@@ -8,6 +8,7 @@
 | [jonasyr/SecondBoard](https://github.com/jonasyr/SecondBoard), Copyright (c) 2026 Jonas | Chess.com's labels for three games in `data/labels`. They are not part of the app. | MIT |
 | [React](https://react.dev), [Recharts](https://recharts.org), [Zustand](https://github.com/pmndrs/zustand), [pdf-lib](https://pdf-lib.js.org), [Tailwind CSS](https://tailwindcss.com), [Vite](https://vite.dev) | Interface, charts, state, PDF, styles, build | MIT |
 | [idb](https://github.com/jakearchibald/idb), [Lucide](https://lucide.dev) | IndexedDB, icons | ISC |
+| [AndroidX](https://developer.android.com/jetpack/androidx) activity, core and webkit, with the Kotlin libraries they need, and the [Gradle](https://gradle.org) wrapper | The Android app and its build | Apache-2.0 |
 | [Hanken Grotesk](https://fontsource.org/fonts/hanken-grotesk), [Source Serif 4](https://fontsource.org/fonts/source-serif-4) | Fonts | OFL-1.1 |
 
 **Stockfish** runs as a separate program inside a Web Worker and talks to the app through the UCI text

@@ -26,6 +26,16 @@ there; the page only delivers its files.
 - This was tried with Chromium in the size of a phone and with WebKitGTK, which shares its engine with Safari, but not on a real phone.
 - Every browser has a library of its own. *Settings, Your games, Export all* saves the games as PGN, to import them somewhere else.
 
+## On Android
+
+`npm run build:android` makes an APK of about 85 MB, a file that a phone installs directly. [android/README.md](android/README.md) says what that needs.
+
+- Everything is inside, both engines too. Only importing games from Lichess and Chess.com needs a connection.
+- Phones that are sold with 6 GB of memory or more use the full engine, as a computer does, the others the small one. If Android runs out of memory all
+  the same, the app goes on with the small engine and says so.
+- PGN files and PDF reports go through Android's *Share* window.
+- It needs Android 8 or newer, and an *Android System WebView* from the last three years, which the Play Store updates by itself.
+
 ## On your own computer
 
 You need [Node.js](https://nodejs.org) 22.12 or newer and a current browser. The app was tested in Firefox 161 and in the

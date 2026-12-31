@@ -61,6 +61,10 @@ review. The cost is memory, about 570 MB per engine.
 
 The "may not import" column is enforced by the linter, not by convention.
 
+The folder `android` holds a small app that shows the built page on Android ([README](../android/README.md)). It answers the page's requests with the
+files from its own package, so to the page it looks like a web server. What only Android can do, the page asks for through `AndroidApp` in
+`src/state/device.ts`. In a browser that is not there, and the page does without.
+
 Three decisions carry most of the weight:
 
 1. **Raw engine lines are stored; classes are computed.** Changing a threshold or a rating re-labels a game at
