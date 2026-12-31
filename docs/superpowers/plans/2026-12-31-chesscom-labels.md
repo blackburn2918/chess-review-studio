@@ -48,7 +48,7 @@
 
 The format of `games.pgn`: the label of a move is the comment after it. The tag `Id` names the evidence file. `Labels "all"` means that every move has a label; `Labels "notable"` that Chess.com's list showed only some, and a move without one is Best, Excellent, Good, Book or Forced. `Forced` is read as Best, because this app has no such class.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 const pgn = (labels: string, moves: string) => `[Id "test"]\n[White "A"]\n[Black "B"]\n[Labels "${labels}"]\n\n${moves} *`;
@@ -83,19 +83,19 @@ it('does not use evidence that belongs to other moves', () => {
 });
 ```
 
-- [ ] **Step 2: Run them** with `npx vitest run --project unit tests/unit/classification/labels.test.ts`. Expected: FAIL, `scripts/labels` does not exist.
+- [x] **Step 2: Run them** with `npx vitest run --project unit tests/unit/classification/labels.test.ts`. Expected: FAIL, `scripts/labels` does not exist.
 
-- [ ] **Step 3: Write `scripts/labels.ts`.** One step apart means neighbours in Best, Excellent, Good, Inaccuracy, Mistake, Blunder; Brilliant, Great and Book stand with Best, Miss with Mistake, and Tricky between Good and Inaccuracy. The report has one line per game, then the table `Label / Chess.com / right / missed / extra`, and with `withMoves` every move whose label differs.
+- [x] **Step 3: Write `scripts/labels.ts`.** One step apart means neighbours in Best, Excellent, Good, Inaccuracy, Mistake, Blunder; Brilliant, Great and Book stand with Best, Miss with Mistake, and Tricky between Good and Inaccuracy. The report has one line per game, then the table `Label / Chess.com / right / missed / extra`, and with `withMoves` every move whose label differs.
 
-- [ ] **Step 4: Run the tests.** Expected: PASS.
+- [x] **Step 4: Run the tests.** Expected: PASS.
 
-- [ ] **Step 5: Add the three games** to `games.pgn` (ids `rapid-475-455`, `byrne-fischer-1956`, `kasparov-topalov-1999`), the README with source, date and engine of the labels, and the credit in the notices.
+- [x] **Step 5: Add the three games** to `games.pgn` (ids `rapid-475-455`, `byrne-fischer-1956`, `kasparov-topalov-1999`), the README with source, date and engine of the labels, and the credit in the notices.
 
-- [ ] **Step 6: Write `scripts/run.mjs` and `scripts/compare-labels.ts`.** The launcher imports a TypeScript module through `runnerImport` with the alias `@`; the module does its work at the top level, because the runner closes afterwards. For a game without fitting evidence the command runs `runReview` at Standard strength with three lines and up to four engines, and stores the result.
+- [x] **Step 6: Write `scripts/run.mjs` and `scripts/compare-labels.ts`.** The launcher imports a TypeScript module through `runnerImport` with the alias `@`; the module does its work at the top level, because the runner closes afterwards. For a game without fitting evidence the command runs `runReview` at Standard strength with three lines and up to four engines, and stores the result.
 
-- [ ] **Step 7: Run `npm run compare:labels`.** Expected, with today's rules: Great 5 right, 11 missed, 4 extra; 62 of 111 labels the same in the rapid game. The second run takes about a second.
+- [x] **Step 7: Run `npm run compare:labels`.** Expected, with today's rules: Great 5 right, 11 missed, 4 extra; 62 of 111 labels the same in the rapid game. The second run takes about a second.
 
-- [ ] **Step 8: Add the guard on the stored games** (the numbers of today, raised in the next tasks) and commit.
+- [x] **Step 8: Add the guard on the stored games** (the numbers of today, raised in the next tasks) and commit.
 
 ```ts
 it.each([['rapid-475-455', 1, 0], ['byrne-fischer-1956', 0, 1], ['kasparov-topalov-1999', 4, 3]])('%s: Great', …right, extra…);
@@ -110,7 +110,7 @@ it.each([['rapid-475-455', 1, 0], ['byrne-fischer-1956', 0, 1], ['kasparov-topal
 **Interfaces:**
 - Produces: `turnsGame(verdict: Pick<MoveVerdict, 'bestPoints' | 'gift'>, config: ClassificationConfig): boolean` in `classify.ts`: the opponent's last move gave away at least `missMinGift`, and that moved the player up from losing (under `greatMinAfter`) to equal, or to winning (`1 - greatMinAfter` or more).
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 it('is the move without which every other one would be a mistake', () => {
@@ -142,11 +142,11 @@ In `explain.test.ts`: a capture that turns the game has the headline `The only g
 
 In `settings.test.ts`: saved in version 3 with `greatMinGap: 0.15` → 0.10; with 0.2 → 0.2; in version 2 both old defaults are replaced; in version 4 a chosen 0.15 stays.
 
-- [ ] **Step 2: Run the three files.** Expected: the new tests FAIL, the old ones pass.
+- [x] **Step 2: Run the three files.** Expected: the new tests FAIL, the old ones pass.
 
-- [ ] **Step 3: Implement.** `greatMinGap: 0.1`. `isObvious` loses the rule for answers to threats; a capture is routine when it is a recapture or `turnsGame` is false. Settings version 4. The existing test about the mating combination gets the opponent's error before it, because its first move is a capture.
+- [x] **Step 3: Implement.** `greatMinGap: 0.1`. `isObvious` loses the rule for answers to threats; a capture is routine when it is a recapture or `turnsGame` is false. Settings version 4. The existing test about the mating combination gets the opponent's error before it, because its first move is a capture.
 
-- [ ] **Step 4: Run them again, then `npm run compare:labels`.** Expected: Great 11 right, 5 missed, 4 extra; in the rapid game 4 right, 0 extra and 65 of 111 labels the same. Raise the guard to 4/0, 1/0 and 6/4. Commit.
+- [x] **Step 4: Run them again, then `npm run compare:labels`.** Expected: Great 11 right, 5 missed, 4 extra; in the rapid game 4 right, 0 extra and 65 of 111 labels the same. Raise the guard to 4/0, 1/0 and 6/4. Commit.
 
 ### Task 3: Book
 
@@ -154,7 +154,7 @@ In `settings.test.ts`: saved in version 3 with `greatMinGap: 0.15` → 0.10; wit
 - Modify: `src/chess/openings.ts`, `src/classification/explain.ts`
 - Test: `tests/unit/chess/openings.test.ts`, `tests/unit/classification/classify.test.ts`, `tests/unit/classification/explain.test.ts`, `tests/unit/classification/labels.test.ts`
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 it('goes on after a short gap, because that is only another move order', async () => {
@@ -168,17 +168,17 @@ it('goes on after a short gap, because that is only another move order', async (
 
 In `classify.test.ts`: with `bookPlies` 3, a second move that loses 0.25 is a blunder and the third is no longer Book. In `explain.test.ts`: the rule of a book move reads `The move belongs to a known opening line and loses 0.00, less than 0.15.`
 
-- [ ] **Step 2: Run them.** Expected: the first and the last FAIL.
-- [ ] **Step 3: Implement.** `followBook` accepts a known position up to three plies after the last one; the field's comment says so.
-- [ ] **Step 4: Run them again, then `npm run compare:labels`.** Expected: Book 5 of 5 in the rapid game, 67 of 111 labels the same. Add this to the guard. Commit.
+- [x] **Step 2: Run them.** Expected: the first and the last FAIL.
+- [x] **Step 3: Implement.** `followBook` accepts a known position up to three plies after the last one; the field's comment says so.
+- [x] **Step 4: Run them again, then `npm run compare:labels`.** Expected: Book 5 of 5 in the rapid game, 67 of 111 labels the same. Add this to the guard. Commit.
 
 ### Task 4: Figures, documents and the whole check
 
 **Files:**
 - Modify: `src/review/summary.ts` (`FORMULAS = 4`), `docs/CLASSIFICATION.md`, `docs/ARCHITECTURE.md`, `README.md`, `CLAUDE.md`
 
-- [ ] **Step 1:** Raise `FORMULAS`, so that reviewed games get the new labels at the next start.
-- [ ] **Step 2:** Update the documents: the rules of Great and Book, the new comparison with its size and its weakness (the rule was found on the same games), the older comparison marked as made with the rules before, the share of Great moves in the nine famous games measured again, the new command, the number of tests, and what was not checked.
-- [ ] **Step 3:** Run `npm run check`. Expected: types, lint and all tests pass.
-- [ ] **Step 4:** Open the app in Chromium, import the rapid game, review it, and look at 20...f5, 22...Bd5+, 28.Rxd5 and 3.Nf3 and their explanations.
-- [ ] **Step 5:** Commit and push `claude/wonderful-hawking-ecl241`.
+- [x] **Step 1:** Raise `FORMULAS`, so that reviewed games get the new labels at the next start.
+- [x] **Step 2:** Update the documents: the rules of Great and Book, the new comparison with its size and its weakness (the rule was found on the same games), the older comparison marked as made with the rules before, the share of Great moves in the nine famous games measured again, the new command, the number of tests, and what was not checked.
+- [x] **Step 3:** Run `npm run check`. Expected: types, lint and all tests pass.
+- [x] **Step 4:** Open the app in Chromium, import the rapid game, review it, and look at 20...f5, 22...Bd5+, 28.Rxd5 and 3.Nf3 and their explanations.
+- [x] **Step 5:** Commit and push `claude/wonderful-hawking-ecl241`.

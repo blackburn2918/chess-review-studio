@@ -43,4 +43,5 @@ Reply in English or Hinglish (Hindi in Roman script). Never use Devanagari.
 - Great: 11 of 16 found in the games of `data/labels`, 5 before. The rule was found on these games, so the real test is still to come: the
   user's own games with Chess.com's labels, added as `data/labels/README.md` says.
 - Open compared with Chess.com: Tricky, and mates that take longer than they had to. Both need more labelled games.
-- Not checked: Safari, a regular Chrome or Edge, phones and tablets, machines with little memory.
+- Not checked: Safari, a regular Chrome or Edge, real phones and tablets (only iPad size and touch in headless Chromium), machines with
+  little memory.

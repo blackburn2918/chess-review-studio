@@ -148,8 +148,9 @@ engine's own line (what is lost, what was missed, which tactic).
 | 8 | Exports, search, recurring mistakes | Exported PGN read back with the same moves and without problems; two PDF reports rendered and looked at |
 | 9 | Full pass | All tests; on the final production build in Firefox: import from files, a dropped file, both kinds of link and by hand, the review of an 87-move game, both exports, search, deleting, settings, a file with 5,000 games, a browser storage that is full, and leaving the page while the engine runs; most of this also on the development build; the main paths in the desktop app's Chromium pane |
 
-**Not checked:** Safari, a regular Chrome or Edge, phones and tablets, and machines with little memory. How the sounds sound was not
-checked either, only that they play without errors. Dropping a file was tried with a simulated drop, not by dragging one out of a
+**Not checked:** Safari, a regular Chrome or Edge, real phones and tablets, and machines with little memory. At the size of an iPad,
+upright and on its side, the analysis page fitted in headless Chromium, and pieces could be moved by tapping and by dragging. That says
+nothing about Safari or about the memory of a real iPad. How the sounds sound was not checked either, only that they play without errors. Dropping a file was tried with a simulated drop, not by dragging one out of a
 file manager.
 
 What turned out differently from the plan:
