@@ -143,7 +143,7 @@ engine's own line (what is lost, what was missed, which tactic).
 | 3 | Stockfish 18 | The official bench signature, as a permanent test; crash, stall, stop and fallback tests with the real engine in Node, among them an engine that still answers while its search hangs; a runaway live search ended by its time limit in Node, Firefox and the Chromium pane; crash and restart of the browser workers in Firefox; tests of the pool with engines that never start or die for good; the review of a game of 87 half-moves with four engines in Firefox and in the Chromium pane |
 | 4 | Import and library | Tests on well-formed and broken PGN; live imports from Lichess and Chess.com; files with 540 and 5,000 games; choosing files, choosing none, and dropping them in Firefox |
 | 5 | Move-by-move analysis | Tests in which a review is interrupted and resumed, and in which all engines are killed: both end with the evidence of an undisturbed review |
-| 6 | Classification and statistics | Tests for all eleven classes; the special verdicts in nine famous games compared with how those moves are known; the explanations of the notable moves read in four famous and four club games; phases and centipawn loss compared with Lichess; labels and accuracy compared with Chess.com ([results](CLASSIFICATION.md#8-how-close-it-comes-to-chesscom)) |
+| 6 | Classification and statistics | Tests for all eleven classes; the special verdicts in nine famous games compared with how those moves are known; the explanations of the notable moves read in four famous and four club games; phases and centipawn loss compared with Lichess; labels and accuracy compared with Chess.com, three games of it by a command that can be repeated ([results](CLASSIFICATION.md#8-how-close-it-comes-to-chesscom)) |
 | 7 | Dashboard, graph, effects | Both themes at 1440 pixels and the dark one at 500 pixels width in Firefox; an axe scan of the analysis page in both themes, the other pages in the light and four dialogs in the dark theme, without violations |
 | 8 | Exports, search, recurring mistakes | Exported PGN read back with the same moves and without problems; two PDF reports rendered and looked at |
 | 9 | Full pass | All tests; on the final production build in Firefox: import from files, a dropped file, both kinds of link and by hand, the review of an 87-move game, both exports, search, deleting, settings, a file with 5,000 games, a browser storage that is full, and leaving the page while the engine runs; most of this also on the development build; the main paths in the desktop app's Chromium pane |
@@ -173,6 +173,10 @@ What turned out differently from the plan:
 - **Accuracy and Brilliant** are closer to Chess.com than planned, because a comparison showed large differences and the user wanted
   Chess.com's view. Accuracy used Lichess's formula and is now an average of move scores that was fitted to Chess.com's figures. A piece
   that is won straight back no longer rules out Brilliant. Figures in the library are brought up to date when the app starts.
+- **Great and Book** were changed once more after the project was finished, to follow Chess.com's own labels in three games. The first rule for
+  Great was a guess from the published wording: it asked for too large a gap, left out answers to a threat, and treated all captures alike.
+  It found 5 of 16 Great moves, the new one finds 11. `npm run compare:labels` measures this, so that no rule has to be changed on a guess.
+  The review of the rapid game was looked at in headless Chromium, started with settings that the version before had saved.
 - **Errors that nothing had caught** were invisible: a full disk made saving fail without a word, and a page that could not be loaded stayed
   empty. Both now say what happened.
 
@@ -180,7 +184,7 @@ What turned out differently from the plan:
 
 1. **It will not match Chess.com label for label.** Their Game Review runs on their own closed engine, and their
    rating-dependent curve and accuracy formula are not public. The published rules are followed; the rest is our own and
-   documented. About 63% of the labels are the same ([measurements](CLASSIFICATION.md#8-how-close-it-comes-to-chesscom)).
+   documented. About 60% of the labels are the same ([measurements](CLASSIFICATION.md#8-how-close-it-comes-to-chesscom)).
 2. **A Chess.com game URL needs one player's username.** The documented API has no lookup by game id.
    Saved usernames are tried automatically.
 3. **One game cannot reveal a rating.** The estimate is a comparison with typical games, with a wide range.

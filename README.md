@@ -130,6 +130,12 @@ npm run check
 runs the type check, the linter and all tests. Single parts: `npm run test:unit` (seconds),
 `npm run test:integration` (about a minute; runs the real engine).
 
+```bash
+npm run compare:labels
+```
+
+compares the labels with Chess.com's in a few games whose labels are known. [data/labels](data/labels/README.md) explains how to add one.
+
 | Folder | Contents |
 | --- | --- |
 | `src/chess` | Rules, game tree, PGN, openings, phases, attack maps, tactics |
@@ -140,7 +146,8 @@ runs the type check, the linter and all tests. Single parts: `npm run test:unit`
 | `src/library` | IndexedDB, search, recurring mistakes |
 | `src/state`, `src/ui` | Stores and everything on screen |
 | `samples` | PGN files for trying out and for the tests |
-| `data` | Openings table and the data behind the performance estimate |
+| `data` | Openings table, the data behind the accuracy and the performance estimate, games with Chess.com's labels |
+| `scripts` | Preparing the engine, fitting the formulas, comparing the labels |
 
 The linter keeps the layers apart: nothing below `src/state` may import React or the interface.
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) describes the design and why it is that way.

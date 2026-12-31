@@ -38,9 +38,9 @@ The first rule that applies decides.
 
 | | Class | Rule |
 | --- | --- | --- |
-| 1 | **Book** | The position is in the openings table, and so were all before it. The move loses less than 0.15 ⚙ and is not mate. |
+| 1 | **Book** | The move belongs to a line that the openings table knows, and so did all before it. Up to two positions in a row may be missing in the table, because that is only another order of moves. The move loses less than 0.15 ⚙ and is not mate. |
 | 2 | **Brilliant** | A sound sacrifice, see below. |
-| 3 | **Great** | The engine's choice, and every other move is worse by 0.15 ⚙ or more. Not given when the second-best move still wins easily (0.88 ⚙), when the position stays bad (under 0.35 ⚙), or for moves anyone would find: simple recaptures, winning a piece that hangs, forced replies, mate itself, and the later moves of a mating combination. |
+| 3 | **Great** | The engine's choice, and every other move is worse by 0.10 ⚙ or more, so it would be a mistake. A capture needs more, see below. Not given when the second-best move still wins easily (0.88 ⚙), when the position stays bad (under 0.35 ⚙), or for forced replies, promotions to a queen, mate itself, and the later moves of a mating combination. |
 | 4 | **Best** | The engine's first choice, a move with exactly the same evaluation, or an equally short mate. |
 | 5 | **Miss** | Loses 0.10 ⚙ or more, but only gives back what the opponent's last move had given away (at least 0.10 ⚙). Also: a mate in five or fewer moves was missed and the position is still good. |
 | 6 | **Tricky** | Good or Inaccuracy by points, but it sets a real problem, see below. |
@@ -70,6 +70,17 @@ The material may come back, or the piece may be protected by a mate: Chess.com c
 what the point is.
 
 Leaving the same piece on the same square again is not a new idea and does not count twice.
+
+### Great captures
+
+In the three games of [section 8](#three-games-that-can-be-measured-again) only two captures are Great on Chess.com, and both turned the
+game. Other captures are not, even where nothing else was good. So here a capture is Great only when, besides the conditions in the table,
+
+- it is not a recapture, and
+- the opponent's last move was an error of 0.10 ⚙ or more that changed who is better: from losing (under 0.35 ⚙) to about equal, or
+  from about equal to winning (0.65 or more, the same distance from the other end).
+
+How quickly the engine finds a move does not matter: an answer to a threat can be Great too.
 
 ### Tricky
 
@@ -147,8 +158,8 @@ When the PGN contains the player's real rating, the app shows it next to the est
 | Kasparov 28.Qc3 | Miss | 28.Ra7 was stronger |
 | Carlsen 50.Qh6+ (2016) | Brilliant | The last move of the 2016 world championship |
 
-In these nine games 3.4% of all moves are Brilliant and 3.6% Great. In 16 ordinary games of players rated around 750, it was 4
-Brilliant and 9 Great in 1,278 moves.
+In these nine games 3.4% of all moves are Brilliant and 5.8% Great. In 16 ordinary games of players rated around 750, it was 4
+Brilliant in 1,278 moves. Great moves were counted there only with an earlier rule, and the games are not in the repository.
 
 **Tests.** Every class has tests for moves that must get it. The point limits are tested from both sides, and the special classes also with
 look-alikes that must not get them. A second set reviews real games with the real engine.
@@ -157,7 +168,33 @@ look-alikes that must not get them. A second set reviews real games with the rea
 
 An exact match is not possible. Chess.com's Game Review now runs by default on its own engine, Torch Human, which is closed source,
 and its rating-dependent curve, accuracy formula and rating estimate are not published. Its help pages also say that the same move can get
-another label on the website than in the app. Measured on 2026-12-31 at standard strength:
+another label on the website than in the app.
+
+### Three games that can be measured again
+
+`npm run compare:labels` compares this app with Chess.com's labels in [data/labels](../data/labels/README.md): 259 half-moves in a rapid
+game between players rated 475 and 455, in Byrne - Fischer 1956 and in Kasparov - Topalov 1999. The labels are from July 2026. At
+standard strength:
+
+| Compared | Chess.com | Right here, before | Right here, now | Extra here, before | Extra here, now |
+| --- | --- | --- | --- | --- | --- |
+| Great, all three games | 16 | 5 | 11 | 4 | 4 |
+| Great, the rapid game alone | 4 | 1 | 4 | 0 | 0 |
+| Book, the rapid game | 5 | 3 | 5 | 0 | 0 |
+| All labels of the rapid game | 111 | 62 (56%) | 67 (60%) | | |
+
+- **The rules for Great and Book were found on these games**, so other games will probably match less well. Three games are few.
+- **The rest looks like the engines.** All four extra Great moves are in Kasparov - Topalov, where the two engines see different things: after
+  32.Qxa6+ Chess.com shows +2.92, and Stockfish 18 stays at +0.52 even at depth 23.
+- **A lower limit for Great**, 0.05 instead of 0.10, would find 13 of the 16 and add 5 others. With so few games that is no reason to change it.
+- **Two ideas did not help:** a curve that depends on the rating (3.25 points off on accuracies left out of the fit, 3.23 without it), and calling a
+  nearly best move Best (at most 65 of the 111 labels right, instead of 67).
+- **Known differences:** when a forced mate takes three or more moves longer than it had to, Chess.com says Good or Miss (three moves in the
+  rapid game), and this app Excellent. Tricky could not be compared, because Chess.com added it only on 2026-12-15.
+
+### The first comparison
+
+Made on 2026-12-31 at standard strength, before the rules for Great and Book were changed. Its games are not in the repository.
 
 | Compared | With | Result |
 | --- | --- | --- |

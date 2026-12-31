@@ -15,6 +15,8 @@ Reply in English or Hinglish (Hindi in Roman script). Never use Devanagari.
 - `npm run check` runs types, lint and all tests in about 80 seconds. Run it after every change. The integration tests start up to four
   real engines, each of which takes several hundred MB of memory.
 - `npm run fit:accuracy` and `npm run fit:performance` repeat the two fits behind the formulas.
+- `npm run compare:labels` shows how close the labels come to Chess.com's in the games of `data/labels`, and `-- --moves` lists the moves that
+  differ. Run it before and after a change to a rule. Its results are fixed in `tests/unit/classification/labels.test.ts`.
 
 ## Read first
 
@@ -30,12 +32,15 @@ Reply in English or Hinglish (Hindi in Roman script). Never use Devanagari.
 - The engine's raw output is stored; labels and figures are computed from it. When a change gives other figures for the same output, raise
   `FORMULAS` in `src/review/summary.ts`. Saved settings have their own version in `src/state/settings.ts`.
 - Accuracy and Brilliant were tuned towards Chess.com on purpose. The user chose that on 2026-12-31. Ask before making them stricter.
+- Great and Book follow Chess.com's labels in three games. Change them when more labelled games say so, not on a guess.
 - A fix or a new rule gets a test that fails without it.
 - Keep the documents true, above all the lists of what was checked and what was not.
 
 ## State on 2026-12-31
 
-- All features of the original specification are built, and all 350 tests pass. The app was tried in Firefox and in the Chromium pane of
-  the Claude desktop app.
-- Weakest point compared with Chess.com: Great moves (12 of 53 found).
+- All features of the original specification are built, and all 374 tests pass. The app was tried in Firefox and in the Chromium pane of
+  the Claude desktop app, the new rules for Great and Book only in headless Chromium.
+- Great: 11 of 16 found in the games of `data/labels`, 5 before. The rule was found on these games, so the real test is still to come: the
+  user's own games with Chess.com's labels, added as `data/labels/README.md` says.
+- Open compared with Chess.com: Tricky, and mates that take longer than they had to. Both need more labelled games.
 - Not checked: Safari, a regular Chrome or Edge, phones and tablets, machines with little memory.

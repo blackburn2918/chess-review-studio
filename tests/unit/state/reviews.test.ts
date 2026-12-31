@@ -92,5 +92,9 @@ describe('figures that an earlier version has stored', () => {
     expect((await library.get(id))!.review).toMatchObject({ accuracy: { w: 100, b: 100 }, finishedAt: 5 });
     expect(useLibrary.getState().games![0]!.review!.accuracy.w).toBe(100);
     expect(await refreshOldFigures()).toBe(0);
+
+    // Version 3 had other rules for Great and Book moves.
+    await useLibrary.getState().update(id, { review: { ...useLibrary.getState().games![0]!.review!, formulas: 3 } });
+    expect(await refreshOldFigures()).toBe(1);
   });
 });

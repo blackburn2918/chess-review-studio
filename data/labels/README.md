@@ -20,7 +20,7 @@ proof that other games match as well.
 
 ## The format
 
-`games.pgn` is ordinary PGN. The comment after a move is its label on Chess.com, spelled as there: `{Great}`. Two tags are special:
+`games.pgn` is ordinary PGN. The comment after a move is its label on Chess.com, spelled as there: `{Great}`. Two tags are needed:
 
 - `Id` names the file with the engine's output.
 - `Labels "all"` means that every move has its label. `Labels "notable"` means that Chess.com's list showed only some, as it does unless
@@ -31,6 +31,6 @@ class.
 
 ## Adding a game
 
-Add it to `games.pgn` and run the command. It analyses the game once with the app's standard settings (Stockfish 18, depth 16, three
+Add it to `games.pgn` and run the command. It names a move or a label that it cannot read. Then it analyses the game once with the app's standard settings (Stockfish 18, depth 16, three
 lines, second looks) and stores the output in `evidence`. After that a comparison takes about a second. When the moves of a game are
 corrected, it is analysed again.

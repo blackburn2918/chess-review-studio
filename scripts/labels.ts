@@ -58,9 +58,14 @@ const OTHER_LABELS: Record<string, Label> = { Forced: 'best', '?': 'unknown' };
 const readLabel = (text: string): Label => OTHER_LABELS[text] ?? MOVE_CLASSES.find((kind) => CLASS_NAME[kind] === text);
 
 export function readLabelledGames(pgn: string): LabelledGame[] {
-  return parsePgn(pgn).map(({ headers, tree }) => {
-    const { Id: id = '?', White = '?', Black = '?' } = headers;
-    const complete = headers.Labels === 'all';
+  return parsePgn(pgn).map(({ headers, tree, problems }) => {
+    const { Id: id, Labels: extent, White = '?', Black = '?' } = headers;
+    const title = `${White} - ${Black}`;
+    if (!id) throw new Error(`${title}: the tag Id is missing`);
+    if (extent !== 'all' && extent !== 'notable') throw new Error(`${id}: the tag Labels has to be "all" or "notable"`);
+    // The reader stops at a move it cannot play. Half a game would be compared without anybody noticing.
+    if (problems.length > 0) throw new Error(`${id}: ${problems.join(' ')}`);
+    const complete = extent === 'all';
     const labels = gameNodes(tree)
       .slice(1)
       .map(({ move, comment }) => {
@@ -69,7 +74,7 @@ export function readLabelledGames(pgn: string): LabelledGame[] {
         if (complete && !label) throw new Error(`${id}, ${moveText(move!)}: the label is missing`);
         return label;
       });
-    return { id, title: `${White} - ${Black}`, line: lineOfTree(tree), complete, labels };
+    return { id, title, line: lineOfTree(tree), complete, labels };
   });
 }
 

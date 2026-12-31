@@ -20,6 +20,16 @@ describe('games with the labels of Chess.com', () => {
     expect(() => read('all', '1. e4 {Book} e5 {Graet}')).toThrow('test, 1...e5: "Graet" is no label');
   });
 
+  it('are not cut short in silence when a move is misspelt', () => {
+    // The PGN reader keeps the moves before the one it cannot play.
+    expect(() => read('notable', '1. e4 e5 {Great} 2. Nf6 Nc6')).toThrow(/^test: .*Nf6/);
+  });
+
+  it('need to say which game they are and how complete their labels are', () => {
+    expect(() => readLabelledGames(pgn('All', '1. e4 {Book}'))).toThrow('test: the tag Labels has to be "all" or "notable"');
+    expect(() => readLabelledGames(pgn('all', '1. e4 {Book}').replace('[Id "test"]\n', ''))).toThrow('A - B: the tag Id is missing');
+  });
+
   it('can say that a label is not known, and then leave the move out', () => {
     const game = read('notable', '1. e4 {?} e5 {Great} 2. Nf3');
     expect(game.labels).toEqual(['unknown', 'great', undefined]);
