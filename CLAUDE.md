@@ -41,7 +41,7 @@ Reply in English or Hinglish (Hindi in Roman script). Never use Devanagari.
 
 ## State on 2026-12-31
 
-- All features of the original specification are built, and all 402 tests pass. The app was tried in Firefox and in the Chromium pane of
+- All features of the original specification are built, and all 404 tests pass. The app was tried in Firefox and in the Chromium pane of
   the Claude desktop app, everything about the labels since then (Great, Book, level, mates) only in headless Chromium.
 - The same label as on Chess.com: 66.6% in 18 games of players rated mostly 390 to 830 (63.4% with the first version), 60.1% in 16 games of
   titled players (54.1%).

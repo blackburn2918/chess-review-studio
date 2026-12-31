@@ -57,5 +57,5 @@
 - [x] **Step 1:** `FORMULAS` 5, with the test that old figures are refreshed.
 - [x] **Step 2:** Measure the 17 and 16 games outside the repository again with the finished code; expected close to 67.5% and 59.9%.
 - [x] **Step 3:** CLASSIFICATION.md (sections 2, 3, 7, 8), ARCHITECTURE.md, CLAUDE.md, README, data/labels/README.md.
-- [ ] **Step 4:** `npm run check`; the finished app in Chromium with a library of the version before.
-- [ ] **Step 5:** Self-review of the whole branch, fixes with tests, push.
+- [x] **Step 4:** `npm run check`; the finished app in Chromium with a library of the version before.
+- [x] **Step 5:** Self-review of the whole branch, fixes with tests, push.
