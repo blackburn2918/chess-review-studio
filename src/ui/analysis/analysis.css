@@ -60,5 +60,7 @@
   .analysis-panel-inner > * { flex-shrink: 0; }
   .analysis-panel-inner [role='list'] { max-height: none; }
   .analysis-insight { min-height: 0; }
+  .board-column [role='toolbar'] > button { flex: 1 1 0; width: auto !important; min-width: 0; }
+  .board-column [role='toolbar'] > span { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .insight-brilliant { animation: none; } }
