@@ -26,7 +26,8 @@
     "check": "npm run typecheck && npm run lint && npm run test",
     "build:openings": "node scripts/build-openings.mjs",
     "fit:performance": "node scripts/fit-performance.mjs",
-    "fit:accuracy": "node scripts/fit-accuracy.mjs"
+    "fit:accuracy": "node scripts/fit-accuracy.mjs",
+    "compare:labels": "node scripts/run.mjs scripts/compare-labels.ts"
   },
   "dependencies": {
     "@fontsource-variable/hanken-grotesk": "^5.3.1",

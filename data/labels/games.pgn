@@ -1,0 +1,64 @@
+[Event "Rapid game on Chess.com"]
+[Date "2026.06.??"]
+[White "Player rated 475"]
+[Black "Player rated 455"]
+[Result "1-0"]
+[TimeControl "600"]
+[Id "rapid-475-455"]
+[Labels "all"]
+
+1. d4 {Book} 1... d5 {Book} 2. Bf4 {Book} 2... Nf6 {Book} 3. Nf3 {Book} 3... g5 {Mistake} 4. Bg3 {Inaccuracy}
+4... Bg7 {Good} 5. e3 {Excellent} 5... O-O {Good} 6. Bd3 {Inaccuracy} 6... Nc6 {Mistake} 7. c3 {Miss} 7... e6
+{Mistake} 8. Nbd2 {Inaccuracy} 8... Ng4 {Mistake} 9. Qe2 {Miss} 9... e5 {Excellent} 10. dxe5 {Best} 10...
+Ncxe5 {Good} 11. Bxe5 {Excellent} 11... Nxe5 {Best} 12. Nxg5 {Blunder} 12... Qxg5 {Excellent} 13. f4 {Good}
+13... Bg4 {Blunder} 14. Qf2 {Blunder} 14... Qf5 {Blunder} 15. fxe5 {Miss} 15... Qxf2+ {Miss} 16. Kxf2 {Forced}
+16... Bxe5 {Excellent} 17. h3 {Best} 17... Be6 {Excellent} 18. e4 {Excellent} 18... Rad8 {Best} 19. Bc2
+{Mistake} 19... dxe4 {Best} 20. Nxe4 {Best} 20... f5 {Great} 21. Ng5 {Excellent} 21... Rd2+ {Great} 22. Kf3
+{Mistake} 22... Bd5+ {Great} 23. Ke3 {Best} 23... Rxc2 {Best} 24. Rad1 {Good} 24... Bxg2 {Excellent} 25. Rhg1
+{Good} 25... Bd5 {Blunder} 26. Ne6+ {Miss} 26... Kf7 {Mistake} 27. Nxf8 {Best} 27... Kxf8 {Blunder} 28. Rxd5
+{Great} 28... Bh2 {Good} 29. Rg5 {Good} 29... Bg1+ {Mistake} 30. Kd3 {Inaccuracy} 30... Rxb2 {Mistake} 31.
+Rxg1 {Excellent} 31... c6 {Good} 32. Rxf5+ {Good} 32... Ke7 {Best} 33. Re1+ {Excellent} 33... Kd6 {Good} 34.
+Re2 {Inaccuracy} 34... Rxe2 {Inaccuracy} 35. Kxe2 {Best} 35... b5 {Excellent} 36. h4 {Best} 36... c5 {Best}
+37. h5 {Excellent} 37... a5 {Best} 38. h6 {Best} 38... b4 {Good} 39. cxb4 {Best} 39... axb4 {Best} 40. Kd3
+{Best} 40... Kc6 {Good} 41. Rf7 {Excellent} 41... Kb5 {Excellent} 42. Rxh7 {Best} 42... c4+ {Best} 43. Kc2
+{Excellent} 43... Ka4 {Good} 44. Ra7+ {Good} 44... Kb5 {Forced} 45. h7 {Best} 45... b3+ {Good} 46. Kb2 {Good}
+46... Kb4 {Good} 47. h8=Q {Best} 47... c3+ {Excellent} 48. Qxc3+ {Best} 48... Kb5 {Forced} 49. Qxb3+ {Miss}
+49... Kc5 {Excellent} 50. Rc7+ {Good} 50... Kd4 {Inaccuracy} 51. Qd1+ {Miss} 51... Ke3 {Excellent} 52. Re7+
+{Excellent} 52... Kf4 {Best} 53. Qf1+ {Best} 53... Kg5 {Best} 54. Rg7+ {Best} 54... Kh6 {Best} 55. Rg1 {Best}
+55... Kh7 {Best} 56. Qh3# {Best} 1-0
+
+[Event "Third Rosenwald Trophy"]
+[Date "1956.10.17"]
+[White "Donald Byrne"]
+[Black "Robert James Fischer"]
+[Result "0-1"]
+[Id "byrne-fischer-1956"]
+[Labels "notable"]
+
+1. Nf3 {Book} 1... Nf6 2. c4 g6 3. Nc3 Bg7 4. d4 O-O 5. Bf4 d5 6. Qb3 {Mistake} 6... dxc4 {Inaccuracy} 7. Qxc4
+c6 8. e4 {Book} 8... Nbd7 {Inaccuracy} 9. Rd1 {Mistake} 9... Nb6 {Inaccuracy} 10. Qc5 {Inaccuracy} 10... Bg4
+11. Bg5 {Blunder} 11... Na4 {Brilliant} 12. Qa3 Nxc3 13. bxc3 Nxe4 {Best} 14. Bxe7 {Inaccuracy} 14... Qb6
+{Inaccuracy} 15. Bc4 Nxc3 {Brilliant} 16. Bc5 {Inaccuracy} 16... Rfe8+ 17. Kf1 Be6 {Brilliant} 18. Bxb6
+{Mistake} 18... Bxc4+ {Best} 19. Kg1 Ne2+ {Great} 20. Kf1 Nxd4+ 21. Kg1 Ne2+ 22. Kf1 Nc3+ 23. Kg1 axb6 24. Qb4
+Ra4 25. Qxb6 Nxd1 {Best} 26. h3 Rxa2 27. Kh2 Nxf2 28. Re1 Rxe1 29. Qd8+ Bf8 30. Nxe1 Bd5 31. Nf3 Ne4 32. Qb8
+b5 33. h4 h5 34. Ne5 Kg7 35. Kg1 {Mistake} 35... Bc5+ 36. Kf1 Ng3+ 37. Ke1 Bb4+ 38. Kd1 Bb3+ 39. Kc1 Ne2+ 40.
+Kb1 Nc3+ 41. Kc1 Rc2# 0-1
+
+[Event "Hoogovens"]
+[Date "1999.01.20"]
+[White "Garry Kasparov"]
+[Black "Veselin Topalov"]
+[Result "1-0"]
+[Id "kasparov-topalov-1999"]
+[Labels "notable"]
+
+1. e4 {?} 1... d6 {?} 2. d4 {?} 2... Nf6 {?} 3. Nc3 {?} 3... g6 {?} 4. Be3 {?} 4... Bg7 {?} 5. Qd2 {?} 5... c6
+{?} 6. f3 {?} 6... b5 {?} 7. Nge2 Nbd7 8. Bh6 Bxh6 9. Qxh6 Bb7 10. a3 e5 11. O-O-O Qe7 12. Kb1 a6 13. Nc1
+O-O-O 14. Nb3 exd4 15. Rxd4 c5 16. Rd1 Nb6 17. g3 Kb8 18. Na5 {Inaccuracy} 18... Ba8 19. Bh3 d5 20. Qf4+ Ka7
+21. Rhe1 {Great} 21... d4 {Great} 22. Nd5 Nbxd5 23. exd5 Qd6 {Great} 24. Rxd4 cxd4 {Mistake} 25. Re7+
+{Brilliant} 25... Kb6 {Great} 26. Qxd4+ Kxa5 27. b4+ {Great} 27... Ka4 28. Qc3 {Brilliant} 28... Qxd5 29. Ra7
+{Great} 29... Bb7 {Great} 30. Rxb7 {Brilliant} 30... Qc4 31. Qxf6 {Best} 31... Kxa3 {Blunder} 32. Qxa6+
+{Great} 32... Kxb4 33. c3+ {Great} 33... Kxc3 34. Qa1+ {Great} 34... Kd2 35. Qb2+ {Great} 35... Kd1 36. Bf1
+{Brilliant} 36... Rd2 37. Rd7 {Brilliant} 37... Rxd7 38. Bxc4 {Best} 38... bxc4 39. Qxh8 {Best} 39... Rd3 40.
+Qa8 {?} 40... c3 {?} 41. Qa4+ {?} 41... Ke1 {?} 42. f4 {?} 42... f5 {?} 43. Kc1 {?} 43... Rd2 {?} 44. Qa7 {?}
+1-0
