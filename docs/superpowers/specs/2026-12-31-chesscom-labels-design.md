@@ -30,7 +30,8 @@ Kasparov – Topalov 1999 with the notable labels. Together 280 moves, 16 of the
 ## Not goals
 
 - Brilliant stays as it is: the owner chose its looser rule.
-- No dependence on the rating, and no other curve or limits. Both were tested without a benefit (below).
+- No dependence on the rating, and no other curve or limits. Both were tested without a benefit (below). *Found to be wrong for the rating later
+  the same day, with 77,696 moves instead of three games: see section 8 of docs/CLASSIFICATION.md.*
 - Miss for slower mates, and Tricky: they need more labelled games. The data is older than Chess.com's Tricky label.
 
 ## Approaches

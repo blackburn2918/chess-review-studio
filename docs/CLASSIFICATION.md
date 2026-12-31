@@ -189,14 +189,56 @@ standard strength:
 - **Accuracy** in the rapid game is 70.4 and 64.5 here. The average of Chess.com's move scores is 64.9 and 58.4, further apart than the
   typical 3 points. The new rules did not change this. Many of the largest differences are in the last moves before the mate.
 - **A lower limit for Great**, 0.05 instead of 0.10, would find 13 of the 16 and add 5 others. With so few games that is no reason to change it.
-- **Two ideas did not help:** a curve that depends on the rating (3.25 points off on accuracies left out of the fit, 3.23 without it), and calling a
-  nearly best move Best (at most 65 of the 111 labels right, instead of 67).
+- **An idea that did not help:** calling a nearly best move Best (at most 65 of the 111 labels right, instead of 67).
+- **An idea that was given up too early:** a curve that depends on the rating. It does not bring the accuracy closer (3.25 points off on games left
+  out of the fit, 3.23 without it), and three games showed nothing. For the labels it matters, see below.
 - **Known differences:** when a forced mate takes three or more moves longer than it had to, Chess.com says Good or Miss (three moves in the
   rapid game), and this app Excellent. Tricky could not be compared, because Chess.com added it only on 2026-12-15.
 
+### Games that the new rules had not seen
+
+The first comparison below used 18 more games, nearly all between players rated 390 to 830, whose labels
+[ChessProfessor](https://github.com/carlopognant-spec/ChessProfessor) has collected. Without a licence they cannot be part of this
+repository. Its figures came out again exactly with the first rules. With the new ones, which were made without these games:
+
+| 18 games, 1,471 half-moves | Before | Now |
+| --- | --- | --- |
+| Great, 49 on Chess.com | 11 right, 1 extra | 24 right, 6 extra |
+| Labels the same | 63.4% | 64.2% |
+
+So the rule for Great holds, though less well than on the three games it was made from. In all 21 games together, when nothing else was good,
+Chess.com called 83% of the quiet moves Great, none of 26 recaptures, and of the captures that win a piece 73% of those that turned the game
+and 23% of the others.
+
+### What Chess.com's own numbers say
+
+[open-brilly-finder](https://github.com/Dash1971/open-brilly-finder) has published 77,696 moves of titled players with Chess.com's label, its
+evaluation of the move and that of its best move. Its names for Miss and Blunder are swapped, as
+[Eloholic](https://github.com/isharghura/eloholic/blob/main/docs/labels.md) found, a project that has compared its own rules with about 1,300
+games. Read on 2026-12-31. **The app does not use this yet.**
+
+- **The published limits are exact, but the curve is another one.** With 0.02, 0.05 and 0.10, a curve of 0.0071 to 0.0083 gives the right label
+  for about 92% of the moves that were not the first choice. The curve used here, 0.0037, gives it for 59%.
+- **The curve depends on the level of the game.** Games between players rated 390 to 830 fit best at 0.0030 to 0.0037, those with an average of
+  about 1900 or more at the steep end. In between there is too little data. Bullet, blitz and rapid do not differ.
+- **Best is only the first choice.** None of 34,843 other moves got it.
+- **A forced mate that takes longer** is judged by how much longer, in all 346 cases from a mate in one to four alike:
+
+  | There was a mate in | Excellent | Good | Miss |
+  | --- | --- | --- | --- |
+  | 1 | 1 move longer | | 2 or more |
+  | 2 | 1 | 2 | 3 or more |
+  | 3 | 1 or 2 | 3 or more | |
+  | 4 | up to 3 | 5 or more | |
+
+- **A forced mate that is gone** was a Miss in all 87 cases when it was a mate in one to three. From four and five it was Good in 89 of 104.
+- **Letting the opponent mate** in one to three moves is a Mistake or Blunder, in four or more mostly Good, when the position was lost anyway.
+- **A Miss** needs a position in which something was possible: at least about 0.35.
+- **A Blunder** is not only a matter of points. Of the moves that lose 0.30 to 0.50 without a gift before, about half are called Mistake.
+
 ### The first comparison
 
-Made on 2026-12-31 at standard strength, before the rules for Great and Book were changed. Its games are not in the repository.
+Made on 2026-12-31 at standard strength, before the rules for Great and Book were changed.
 
 | Compared | With | Result |
 | --- | --- | --- |

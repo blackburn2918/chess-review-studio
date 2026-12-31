@@ -40,8 +40,9 @@ Reply in English or Hinglish (Hindi in Roman script). Never use Devanagari.
 
 - All features of the original specification are built, and all 374 tests pass. The app was tried in Firefox and in the Chromium pane of
   the Claude desktop app, the new rules for Great and Book only in headless Chromium.
-- Great: 11 of 16 found in the games of `data/labels`, 5 before. The rule was found on these games, so the real test is still to come: the
-  user's own games with Chess.com's labels, added as `data/labels/README.md` says.
+- Great: 11 of 16 found in the games of `data/labels`, 5 before, and 24 of 49 in 18 games that the rule had not seen, 11 before.
+- Next: a curve that depends on the level of the game, and rules for mates. Section 8 of `docs/CLASSIFICATION.md` has what Chess.com's own numbers
+  say. Tried in a throwaway copy, this raised the share of equal labels from 65% to 67% for players rated 390 to 830.
 - Open compared with Chess.com: Tricky, and mates that take longer than they had to. Both need more labelled games.
 - Not checked: Safari, a regular Chrome or Edge, real phones and tablets (only iPad size and touch in headless Chromium), machines with
   little memory.
