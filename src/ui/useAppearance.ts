@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { androidApp } from '@/state/device';
 import { useSettings } from '@/state/settings';
 import { configureSound } from './sound';
 
@@ -9,7 +10,12 @@ export function useAppearance(): void {
   useEffect(() => {
     const query = window.matchMedia('(prefers-color-scheme: light)');
     const apply = () => {
-      document.documentElement.dataset.theme = theme === 'system' ? (query.matches ? 'light' : 'dark') : theme;
+      const { documentElement: page } = document;
+      page.dataset.theme = theme === 'system' ? (query.matches ? 'light' : 'dark') : theme;
+      // The bars around the page, of the browser or of the phone, go with it.
+      const colour = getComputedStyle(page).getPropertyValue('--bg').trim();
+      document.querySelector('meta[name=theme-color]')?.setAttribute('content', colour);
+      androidApp()?.colourBars(colour, page.dataset.theme === 'light');
     };
     apply();
     query.addEventListener('change', apply);

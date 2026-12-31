@@ -107,9 +107,9 @@ describe('the engine file on a website', () => {
   });
 });
 
-describe('the engine file on the own computer', () => {
-  it('is read from there every time, without a copy in the browser', async () => {
-    vi.stubGlobal('location', { hostname: 'localhost' });
+describe('the engine file on the own computer, or inside of the Android app', () => {
+  it.each(['localhost', 'appassets.androidplatform.net'])('is read from there every time, without a copy in the browser (%s)', async (hostname) => {
+    vi.stubGlobal('location', { hostname });
     const seen: (Download | null)[] = [];
     for (let visit = 0; visit < 2; visit++) expect(await bytes(await engineFile(ADDRESS, (download) => seen.push(download)))).toEqual(FILE);
     expect(network).toHaveBeenCalledTimes(2);

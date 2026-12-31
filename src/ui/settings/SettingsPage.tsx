@@ -3,7 +3,7 @@ import { useEffect, useId, useState, type ReactNode } from 'react';
 import { DEFAULT_CLASSIFICATION, type ClassificationConfig } from '@/classification/config';
 import { canUseThreads } from '@/engine/transport';
 import { STRENGTHS, type Strength } from '@/review/settings';
-import { isHandheld, isOnHomeScreen } from '@/state/device';
+import { androidApp, isHandheld, isOnHomeScreen } from '@/state/device';
 import { useGame } from '@/state/game';
 import { useLibrary } from '@/state/library';
 import { autoThreads, ENGINE_BASE, useLive } from '@/state/live';
@@ -267,7 +267,7 @@ function DataSection() {
   }, [count]);
 
   return (
-    <Section title="Your games" note={`Games and reviews are stored in this browser. Clearing the browser's data for this page deletes them, so keep an export of what matters.${isHandheld() && !isOnHomeScreen() ? HOME_SCREEN_NOTE : ''}`}>
+    <Section title="Your games" note={`Games and reviews are stored in this browser. Clearing the browser's data for this page deletes them, so keep an export of what matters.${isHandheld() && !isOnHomeScreen() && !androidApp() ? HOME_SCREEN_NOTE : ''}`}>
       <Row label={`${count} ${count === 1 ? 'game' : 'games'} in the library`} hint={usage ? `${usage} used` : undefined}>
         <div className="flex gap-2">
           <Button icon={<Download size={16} />} disabled={count === 0} onClick={() => downloadFile('chess-review-studio.pgn', (games ?? []).map((game) => game.pgn).join('\n'), 'application/x-chess-pgn')}>Export all</Button>

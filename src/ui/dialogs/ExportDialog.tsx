@@ -7,7 +7,7 @@ import { describeError } from '@/state/errors';
 import { currentNode, useGame } from '@/state/game';
 import { Button, Segmented, Toggle } from '../components/controls';
 import { Dialog } from '../components/Dialog';
-import { copyText, downloadFile, rasterizeText } from '../download';
+import { copyText, downloadFile, rasterizeText, saveWord } from '../download';
 import { showToast } from '../toasts';
 
 type Format = 'annotated' | 'plain' | 'pdf';
@@ -66,12 +66,12 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
       width={640}
       footer={
         format === 'pdf' ? (
-          <Button look="primary" icon={busy ? <LoaderCircle size={16} className="animate-spin" /> : <Download size={16} />} disabled={busy} onClick={() => void savePdf()}>Download PDF</Button>
+          <Button look="primary" icon={busy ? <LoaderCircle size={16} className="animate-spin" /> : <Download size={16} />} disabled={busy} onClick={() => void savePdf()}>{saveWord()} PDF</Button>
         ) : (
           <>
             <Button className="mr-auto" look="ghost" onClick={() => void copy(fen, 'Position')}>Copy position (FEN)</Button>
             <Button icon={<ClipboardCopy size={16} />} onClick={() => void copy(pgn, 'PGN')}>Copy</Button>
-            <Button look="primary" icon={<Download size={16} />} onClick={() => { downloadFile(fileName(info.headers, 'pgn'), pgn, 'application/x-chess-pgn'); onClose(); }}>Download PGN</Button>
+            <Button look="primary" icon={<Download size={16} />} onClick={() => { downloadFile(fileName(info.headers, 'pgn'), pgn, 'application/x-chess-pgn'); onClose(); }}>{saveWord()} PGN</Button>
           </>
         )
       }

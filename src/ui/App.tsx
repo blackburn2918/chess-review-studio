@@ -5,6 +5,8 @@ import { titleOf } from '@/library/record';
 import { AnalysisProvider } from '@/state/analysis';
 import { startAutosave, useGame } from '@/state/game';
 import { library, useLibrary } from '@/state/library';
+import { afterKill, androidBack } from '@/state/android';
+import { keepScreenOn } from '@/state/awake';
 import { collectInterrupted, refreshOldFigures, watchClassification } from '@/state/reviews';
 import { openPage, showInAddress, useRoute, type Page } from '@/state/route';
 import { AnalysisPage } from './analysis/AnalysisPage';
@@ -79,6 +81,11 @@ function useStartup(): void {
     let active = true;
     const stopSaving = startAutosave();
     const stopWatching = watchClassification((count) => showToast(`${count} reviewed ${count === 1 ? 'game' : 'games'} updated.`));
+    const stopHolding = keepScreenOn();
+    const notice = afterKill();
+    if (notice) showToast(notice, 10_000);
+    // The Android app calls this by its name.
+    Object.assign(globalThis, { androidBack });
     void collectInterrupted();
     void (async () => {
       await useLibrary.getState().refresh();
@@ -92,6 +99,7 @@ function useStartup(): void {
       active = false;
       stopSaving();
       stopWatching();
+      stopHolding();
     };
   }, []);
 }

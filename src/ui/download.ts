@@ -1,5 +1,30 @@
-/** Saves data as a file through the browser's own download. */
+import { androidApp, type AndroidApp } from '@/state/device';
+
+/** Bytes per part. Divisible by three, so that every part is whole letters of base64. */
+const PART = 3 * 100_000;
+
+function share(app: AndroidApp, name: string, data: string | Uint8Array, type: string): void {
+  const bytes = typeof data === 'string' ? new TextEncoder().encode(data) : data;
+  app.shareStart(name, type);
+  for (let at = 0; at < bytes.length; at += PART) {
+    let binary = '';
+    // Not all at once: a call takes only so many arguments.
+    for (let from = at; from < Math.min(at + PART, bytes.length); from += 10_000) binary += String.fromCharCode(...bytes.subarray(from, Math.min(from + 10_000, at + PART)));
+    app.sharePart(btoa(binary));
+  }
+  app.shareEnd();
+}
+
+/** What taking a file out is called here. */
+export const saveWord = (): 'Share' | 'Download' => (androidApp() ? 'Share' : 'Download');
+
+/** Saves data as a file through the browser's own download. A page in the Android app has none, and shares the file instead. */
 export function downloadFile(name: string, data: string | Uint8Array, type: string): void {
+  const app = androidApp();
+  if (app) {
+    share(app, name, data, type);
+    return;
+  }
   const url = URL.createObjectURL(new Blob([data as BlobPart], { type }));
   const link = document.createElement('a');
   link.href = url;

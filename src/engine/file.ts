@@ -1,7 +1,7 @@
 /**
  * Where an engine's file comes from. It is too large for the browser's own cache, so a website would send its 113 MB
- * again on every visit. The page therefore keeps it in its own storage. On the own computer that would only be a
- * second copy, so there the file is read from the disk each time.
+ * again on every visit. The page therefore keeps it in its own storage. On the own computer and in the Android app that
+ * would only be a second copy, so there the file is read from the disk each time.
  */
 
 export interface Download {
@@ -17,7 +17,8 @@ const STORE = 'chess-review-studio-engine';
 /** A download may take long, but something has to arrive now and then. */
 const SILENCE_MS = 45_000;
 
-const isOwnComputer = () => ['localhost', '127.0.0.1', '[::1]'].includes(globalThis.location.hostname);
+/** The last one is the address under which the Android app shows the files that it contains. */
+const AT_HAND = ['localhost', '127.0.0.1', '[::1]', 'appassets.androidplatform.net'];
 
 /** The page's storage for files, or null when the browser has none or refuses it, as in some private windows. */
 const openStore = async (): Promise<Cache | null> => (typeof caches === 'undefined' ? null : caches.open(STORE).catch(() => null));
@@ -65,7 +66,7 @@ function watched({ body, headers }: Response, onProgress: DownloadListener): Res
 
 /** The file at this address. A new version needs a new address, because the page does not ask for the same one twice. */
 export async function engineFile(address: string, onProgress: DownloadListener = () => undefined): Promise<Response> {
-  if (isOwnComputer()) return fetch(address);
+  if (AT_HAND.includes(globalThis.location.hostname)) return fetch(address);
   const store = await openStore();
   const kept = await store?.match(address);
   if (kept) return kept;

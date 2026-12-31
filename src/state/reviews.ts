@@ -13,7 +13,7 @@ import { runReview, type ReviewProgress } from '@/review/run';
 import type { ReviewSettings } from '@/review/settings';
 import { gameStatistics } from '@/review/statistics';
 import { FORMULAS, summarize } from '@/review/summary';
-import { isHandheld } from './device';
+import { fullEnginesOnPhone, isHandheld } from './device';
 import { describeError } from './errors';
 import { library, useLibrary } from './library';
 import { ENGINE_BASE } from './live';
@@ -99,7 +99,7 @@ export const forgetInterrupted = (): void => useReviews.setState({ interrupted: 
 /** Engines that run side by side. A full one needs about 600 MB and a small one 200 MB, so memory matters as much as cores. */
 export function autoEngines(net: EngineSettings['net']): number {
   const cores = navigator.hardwareConcurrency || 2;
-  if (isHandheld()) return net === 'lite' ? Math.min(2, Math.max(1, Math.floor(cores / 2))) : 1;
+  if (isHandheld()) return Math.min(net === 'lite' ? 2 : fullEnginesOnPhone(), Math.max(1, Math.floor(cores / 2)));
   // Browsers report at most 8 GB, and Firefox and Safari report nothing.
   const memory = (navigator as { deviceMemory?: number }).deviceMemory ?? 8;
   if (memory < 4) return 1;

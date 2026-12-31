@@ -52,4 +52,13 @@
   .dock-stats, .dock-phases, .dock-moments, .dock-tactics { grid-column: 1 / -1; grid-row: auto; }
   .resize-handle { display: none; }
 }
+/* A phone held sideways: the board takes the whole height, and the panel beside it scrolls as one. */
+@media (max-width: 960px) and (max-height: 500px) and (orientation: landscape) {
+  .analysis { --bar: 24px; --board: min(100dvh - 128px, 50vw); grid-template-columns: calc(var(--board) + var(--bar)) minmax(0, 1fr); gap: 10px 14px; padding: 4px 12px 24px; }
+  .analysis-panel, .analysis-dock { max-width: none; }
+  .analysis-panel-inner { position: absolute; overflow-y: auto; }
+  .analysis-panel-inner > * { flex-shrink: 0; }
+  .analysis-panel-inner [role='list'] { max-height: none; }
+  .analysis-insight { min-height: 0; }
+}
 @media (prefers-reduced-motion: reduce) { .insight-brilliant { animation: none; } }

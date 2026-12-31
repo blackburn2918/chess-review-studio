@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { DEFAULT_CLASSIFICATION, sanitizeConfig, type ClassificationConfig } from '@/classification/config';
 import { STRENGTHS, type ReviewSettings, type Strength } from '@/review/settings';
-import { isHandheld } from './device';
+import { isHandheld, startsSmall } from './device';
 
 export type ThemeChoice = 'system' | 'dark' | 'light';
 export type BoardTheme = 'sage' | 'walnut' | 'slate' | 'graphite';
@@ -70,7 +70,7 @@ export const DEFAULT_SETTINGS: Settings = {
   volume: 0.7,
   boardSize: null,
   // On a phone the full engine may be more than a page is allowed to load. It can still be chosen.
-  engine: isHandheld() ? { net: 'lite', threads: 0, hashMb: 32 } : { net: 'full', threads: 0, hashMb: 128 },
+  engine: { net: startsSmall() ? 'lite' : 'full', threads: 0, hashMb: isHandheld() ? 32 : 128 },
   live: { enabled: true, depth: 24, seconds: 60, lines: 3, arrow: true },
   review: { strength: 'standard', depth: 18, lines: 3, engines: 0, auto: true },
   classification: DEFAULT_CLASSIFICATION,
