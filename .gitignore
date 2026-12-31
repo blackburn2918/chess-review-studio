@@ -5,3 +5,10 @@ coverage
 *.tsbuildinfo
 public/engine
 .DS_Store
+
+# Signing keys for app builds. The repository is public.
+*.jks
+*.keystore
+*.p12
+keystore.properties
+key.properties
