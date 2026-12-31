@@ -55,6 +55,7 @@ public final class MainActivity extends ComponentActivity {
     private ValueCallback<Uri[]> waitingForFiles;
     private FrameLayout frame;
     private WebView page;
+    private boolean tooOld;
     private boolean visible;
     private int deaths;
 
@@ -78,8 +79,8 @@ public final class MainActivity extends ComponentActivity {
                 goBack();
             }
         });
-        if (hasOldEngine()) return;
-        openPage(saved, false);
+        tooOld = hasOldEngine();
+        if (!tooOld) openPage(saved, false);
     }
 
     @Override
@@ -87,7 +88,7 @@ public final class MainActivity extends ComponentActivity {
         super.onStart();
         visible = true;
         // Ended while the app was in the background, see onRenderProcessGone.
-        if (page == null && !hasOldEngine()) openPage(null, false);
+        if (page == null && !tooOld) openPage(null, false);
     }
 
     @Override

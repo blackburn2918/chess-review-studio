@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="App" parent="android:Theme.Material.NoActionBar">
+    <!-- Tells the page whether the phone is light or dark, for the theme "Like the system". The window itself starts dark. -->
+    <style name="System" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <style name="App" parent="System">
         <item name="android:windowBackground">@color/background</item>
         <item name="android:statusBarColor">@color/background</item>
         <item name="android:navigationBarColor">@color/background</item>
