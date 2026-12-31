@@ -1,0 +1,89 @@
+import groovy.json.JsonSlurper
+
+plugins {
+    id 'com.android.application'
+}
+
+// The version of the app is the one in package.json. Android installs a package over another only when its number is
+// higher, so 1.2.3 becomes 10203.
+def version = new JsonSlurper().parse(file('../../package.json')).version as String
+def (major, minor, patch) = version.tokenize('.')*.toInteger()
+
+// The key that signs the app is not in the repository. android/README.md says where it comes from.
+def key = new Properties()
+def keyFile = rootProject.file('key.properties')
+if (keyFile.exists()) keyFile.withInputStream { key.load(it) }
+
+android {
+    // Neither may ever change: Android would take the app for another one, and the library would stay behind in the old one.
+    namespace = 'io.github.blackburn2918.chessreviewstudio'
+    compileSdk = 36
+    buildToolsVersion = '36.0.0'
+
+    defaultConfig {
+        applicationId = 'io.github.blackburn2918.chessreviewstudio'
+        minSdk = 26
+        targetSdk = 36
+        versionCode = major * 10000 + minor * 100 + patch
+        versionName = version
+    }
+
+    signingConfigs {
+        release {
+            if (keyFile.exists()) {
+                storeFile = rootProject.file(key.getProperty('storeFile'))
+                storePassword = key.getProperty('storePassword')
+                keyAlias = key.getProperty('keyAlias')
+                keyPassword = key.getProperty('storePassword')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig = keyFile.exists() ? signingConfigs.release : null
+            minifyEnabled = true
+            shrinkResources = true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    lint {
+        warningsAsErrors = true
+        // A newer version of a library is no error in this project.
+        disable 'GradleDependency', 'AndroidGradlePluginVersion', 'NewerVersionAvailable', 'OldTargetApi'
+    }
+}
+
+// The finished web app goes into the package, without the engine for several threads: a WebView cannot run it.
+abstract class WebApp extends Sync {
+    @OutputDirectory
+    abstract DirectoryProperty getFolder()
+}
+def webApp = tasks.register('webApp', WebApp) {
+    folder = layout.buildDirectory.dir('web')
+    from('../../dist') {
+        into 'web'
+        exclude 'engine/stockfish-18.js', 'engine/stockfish-18.wasm'
+    }
+    into folder
+    doFirst {
+        if (!file('../../dist/index.html').exists()) throw new GradleException('Run "npm run build" first.')
+    }
+}
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        variant.sources.assets.addGeneratedSourceDirectory(webApp) { it.folder }
+    }
+}
+
+dependencies {
+    implementation 'androidx.activity:activity:1.11.0'
+    implementation 'androidx.core:core:1.17.0'
+    implementation 'androidx.webkit:webkit:1.14.0'
+}

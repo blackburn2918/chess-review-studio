@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Chess Review</string>
+    <string name="old_webview">This phone\'s “Android System WebView” is too old for the app (version %1$d, at least %2$d is needed). Update it in the Play Store, then open the app again.</string>
+    <string name="update">Update</string>
+    <string name="close">Close</string>
+</resources>

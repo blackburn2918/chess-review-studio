@@ -24,6 +24,7 @@
     "test:integration": "vitest run --project integration",
     "test:watch": "vitest --project unit",
     "check": "npm run typecheck && npm run lint && npm run test",
+    "build:android": "node scripts/build-android.mjs",
     "build:openings": "node scripts/build-openings.mjs",
     "fit:performance": "node scripts/fit-performance.mjs",
     "fit:accuracy": "node scripts/fit-accuracy.mjs",

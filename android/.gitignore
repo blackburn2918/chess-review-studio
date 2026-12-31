@@ -1,0 +1,9 @@
+.gradle
+build
+local.properties
+# The signing key and its password belong to the owner, not to the repository.
+key.properties
+*.keystore
+*.jks
+# What npm run build:android makes.
+*.apk
