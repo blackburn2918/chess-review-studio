@@ -31,6 +31,9 @@ class.
 
 ## Adding a game
 
-Add it to `games.pgn` and run the command. It names a move or a label that it cannot read. Then it analyses the game once with the app's standard settings (Stockfish 18, depth 16, three
-lines, second looks) and stores the output in `evidence`. After that a comparison takes about a second. When the moves of a game are
-corrected, it is analysed again.
+Add it to `games.pgn` and run the command. It names a move or a label that it cannot read. Then it analyses the game once with the app's
+standard settings (Stockfish 18, depth 16, three lines, second looks) and stores the output in `evidence`. After that a comparison takes
+about a second. When the moves of a game are corrected, it is analysed again.
+
+At the end, add the new results to `tests/unit/classification/labels.test.ts`, so that a later change to a rule cannot make them worse
+without anybody noticing.
