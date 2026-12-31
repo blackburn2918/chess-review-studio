@@ -1,8 +1,16 @@
+import type { Download } from '@/engine/file';
+
 /** "1.2M", "840k": engine node counts. */
 export function compactNumber(value: number): string {
   if (value >= 1e9) return `${(value / 1e9).toFixed(1)}B`;
   if (value >= 1e6) return `${(value / 1e6).toFixed(1)}M`;
   return value >= 1e4 ? `${Math.round(value / 1e3)}k` : String(Math.round(value));
+}
+
+/** "34 of 113 MB", or "34 MB" when the size of the file is not known. */
+export function downloadText({ received, total }: Download): string {
+  const megabytes = (bytes: number) => Math.round(bytes / 1e6);
+  return total === null ? `${megabytes(received)} MB` : `${megabytes(received)} of ${megabytes(total)} MB`;
 }
 
 /** "12 s", "3 min". */

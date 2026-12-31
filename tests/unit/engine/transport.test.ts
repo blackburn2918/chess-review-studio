@@ -14,7 +14,7 @@ describe('loading the engine file', () => {
   beforeEach(() => {
     sent.length = 0;
     compileStreaming.mockReset();
-    vi.stubGlobal('location', { href: 'http://localhost/' });
+    vi.stubGlobal('location', { href: 'http://localhost/', hostname: 'localhost' });
     vi.stubGlobal('fetch', vi.fn((address: string) => Promise.resolve(address)));
     vi.stubGlobal('WebAssembly', { compileStreaming });
     vi.stubGlobal('Worker', class {
@@ -48,5 +48,27 @@ describe('loading the engine file', () => {
     await vi.waitFor(() => expect(objectsSent()).toEqual([[{ module: null }]]));
     workerTransport('single', '/');
     await vi.waitFor(() => expect(objectsSent()[1]).toEqual([{ module: 'module' }]));
+  });
+
+  it('asks for the version that the app was built with, so that a kept file is never an old one', async () => {
+    const { workerTransport } = await load();
+    compileStreaming.mockResolvedValue('module');
+    workerTransport('lite', '/');
+    expect(fetch).toHaveBeenCalledWith(expect.stringMatching(/\/engine\/stockfish-18-lite-single\.wasm\?v=18\.\d+\.\d+$/));
+  });
+
+  it('tells the client when the file is there, whether or not it could be used', async () => {
+    const { workerTransport } = await load();
+    let finish: (module: string) => void = () => undefined;
+    compileStreaming.mockReturnValueOnce(new Promise((resolve) => (finish = resolve)));
+    let there = false;
+    void workerTransport('single', '/').loaded!.then(() => (there = true));
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    expect(there).toBe(false);
+    finish('module');
+    await vi.waitFor(() => expect(there).toBe(true));
+
+    compileStreaming.mockRejectedValueOnce(new Error('network'));
+    await expect(workerTransport('multi', '/').loaded).resolves.toBeUndefined();
   });
 });

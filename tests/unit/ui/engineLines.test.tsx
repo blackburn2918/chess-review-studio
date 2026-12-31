@@ -6,7 +6,7 @@ import { applyLine, START_FEN } from '@/chess/position';
 import type { LiveState } from '@/engine/live';
 import { AnalysisProvider } from '@/state/analysis';
 import { useGame } from '@/state/game';
-import { analyseLive, stopLive, useLive } from '@/state/live';
+import { analyseLive, stopLive, useDownload, useLive } from '@/state/live';
 import { DEFAULT_SETTINGS } from '@/state/settings';
 import { EngineLines } from '@/ui/analysis/EngineLines';
 
@@ -49,5 +49,17 @@ describe('engine panel', () => {
     expect(screen.getByRole('heading').textContent).toBe('Stockfish 18 depth 20 of 24 · stopped after 60 s');
     engineSays({ status: 'done', cutShort: true, fen: applyLine(START_FEN, ['e2e4'])[0]!.after });
     expect(screen.getByRole('heading').textContent).not.toContain('stopped');
+  });
+
+  it('says how much of the engine has arrived, because on a website that can take a while', () => {
+    show();
+    engineSays({ status: 'starting', progress: null, cutShort: false });
+    expect(screen.getByRole('heading').textContent).toBe('Stockfish 18 loading the engine');
+    act(() => useDownload.setState({ download: { received: 34.4e6, total: 113e6 } }));
+    expect(screen.getByRole('heading').textContent).toBe('Stockfish 18 loading the engine, 34 of 113 MB');
+    act(() => useDownload.setState({ download: { received: 34.4e6, total: null } }));
+    expect(screen.getByRole('heading').textContent).toBe('Stockfish 18 loading the engine, 34 MB');
+    act(() => useDownload.setState({ download: null }));
+    expect(screen.getByRole('heading').textContent).toBe('Stockfish 18 loading the engine');
   });
 });

@@ -6,10 +6,10 @@ import type { EvidenceLine } from '@/classification/evidence';
 import { expectedPoints, formatScore } from '@/classification/expectedPoints';
 import { usePositionView } from '@/state/analysis';
 import { useGame } from '@/state/game';
-import { analyseLive, stopLive, useLive } from '@/state/live';
+import { analyseLive, stopLive, useDownload, useLive } from '@/state/live';
 import { useReviews } from '@/state/reviews';
 import { useSettings } from '@/state/settings';
-import { compactNumber } from '../components/format';
+import { compactNumber, downloadText } from '../components/format';
 import { IconButton, Toggle } from '../components/controls';
 import { useShortcuts } from '../useShortcuts';
 import { LineText } from './LineText';
@@ -23,6 +23,7 @@ export function EngineLines() {
   const { node } = view;
   const tree = useGame((state) => state.tree);
   const live = useLive();
+  const arrived = useDownload(({ download }) => download && downloadText(download));
   const reviewing = useReviews((state) => state.job !== null);
   const { end } = positionStatus(node.fen);
 
@@ -51,7 +52,7 @@ export function EngineLines() {
   const outOfTime = live.fen === node.fen && live.cutShort;
   const status = reviewing && preferences.enabled ? 'paused during the review'
     : live.status === 'failed' ? 'stopped'
-    : live.status === 'starting' ? 'loading the engine'
+    : live.status === 'starting' ? `loading the engine${arrived ? `, ${arrived}` : ''}`
     : view.source === null ? (active ? 'thinking' : 'off')
     : view.source === 'review' ? `from the review, depth ${view.depth}`
     : view.source === 'live' ? `depth ${view.depth}${preferences.depth > 0 ? ` of ${preferences.depth}` : ''}`

@@ -5,10 +5,11 @@ import { STRENGTHS } from '@/review/settings';
 import { useAnalysis } from '@/state/analysis';
 import { describeError } from '@/state/errors';
 import { saveToLibrary, useGame } from '@/state/game';
+import { useDownload } from '@/state/live';
 import { cancelReview, requestReview } from '@/state/reviews';
 import { reviewSettings, useSettings } from '@/state/settings';
 import { Button } from '../components/controls';
-import { duration } from '../components/format';
+import { downloadText, duration } from '../components/format';
 import { useShortcuts } from '../useShortcuts';
 
 const STAGE_TEXT: Record<ReviewProgress['stage'], string> = {
@@ -22,6 +23,7 @@ export function ReviewHeader() {
   const { state, progress, remaining, failure, line, source } = useAnalysis();
   const recordId = useGame((store) => store.info.recordId);
   const preferences = useSettings((store) => store.review);
+  const arrived = useDownload(({ download }) => download && downloadText(download));
   const [error, setError] = useState<string | null>(null);
 
   const start = async () => {
@@ -46,8 +48,8 @@ export function ReviewHeader() {
         <div className="min-w-0 flex-1">
           {state === 'running' ? (
             <p className="truncate text-ink-2" aria-live="polite">
-              {progress ? STAGE_TEXT[progress.stage] : 'Starting the engines'}
-              {progress && <span className="tnum text-ink-3"> · {progress.done} of {progress.total}{remaining !== null && ` · about ${duration(remaining)} left`}</span>}
+              {arrived ? `Loading the engine, ${arrived}` : progress ? STAGE_TEXT[progress.stage] : 'Starting the engines'}
+              {progress && !arrived && <span className="tnum text-ink-3"> · {progress.done} of {progress.total}{remaining !== null && ` · about ${duration(remaining)} left`}</span>}
             </p>
           ) : state === 'waiting' ? (
             <p className="text-ink-2">Waiting for another review to finish</p>

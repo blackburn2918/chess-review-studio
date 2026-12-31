@@ -1,9 +1,14 @@
+import { version } from 'stockfish/package.json';
+import { engineFile, forgetEngineFile, type DownloadListener } from './file';
+
 /** The wire to one running engine. The client does not care whether it is a Web Worker or a Node process. */
 export interface EngineTransport {
   send(command: string): void;
   onLine: ((line: string) => void) | null;
   /** Called at most once, when the engine has died. */
   onFailure: ((error: Error) => void) | null;
+  /** Ends when the engine's file has been loaded, or could not be. Absent where the file is at hand. */
+  loaded?: Promise<void>;
   close(): void;
 }
 
@@ -24,6 +29,12 @@ const BUILD_FILE: Record<EngineBuild, string> = {
 
 export const canUseThreads = (): boolean => typeof SharedArrayBuffer !== 'undefined' && globalThis.crossOriginIsolated === true;
 
+let onDownload: DownloadListener = () => undefined;
+/** Sets who is told while an engine's file is on its way from a website. */
+export const watchDownloads = (listener: DownloadListener): void => {
+  onDownload = listener;
+};
+
 const compiled = new Map<string, Promise<WebAssembly.Module | null>>();
 
 /**
@@ -34,8 +45,9 @@ const compiled = new Map<string, Promise<WebAssembly.Module | null>>();
 function compile(address: string): Promise<WebAssembly.Module | null> {
   const known = compiled.get(address);
   if (known) return known;
-  const loading = WebAssembly.compileStreaming(fetch(address)).catch(() => {
+  const loading = WebAssembly.compileStreaming(engineFile(address, (download) => onDownload(download))).catch(async () => {
     compiled.delete(address);
+    await forgetEngineFile(address).catch(() => undefined);
     return null;
   });
   compiled.set(address, loading);
@@ -45,16 +57,16 @@ function compile(address: string): Promise<WebAssembly.Module | null> {
 export function workerTransport(build: EngineBuild, baseUrl: string): EngineTransport {
   const base = new URL(baseUrl, globalThis.location.href);
   const script = new URL(`engine/${BUILD_FILE[build]}.js`, base).href;
-  const wasm = new URL(`engine/${BUILD_FILE[build]}.wasm`, base).href;
+  const wasm = new URL(`engine/${BUILD_FILE[build]}.wasm?v=${version}`, base).href;
   const host = new URL('engine-host.js', base);
   host.searchParams.set('engine', script);
   host.hash = encodeURIComponent(wasm);
 
   const worker = new Worker(host, { name: `stockfish-${build}` });
-  void compile(wasm).then((module) => worker.postMessage({ module }));
   const transport: EngineTransport = {
     onLine: null,
     onFailure: null,
+    loaded: compile(wasm).then((module) => worker.postMessage({ module })),
     send: (command) => worker.postMessage(command),
     close: () => {
       transport.onLine = null;

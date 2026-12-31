@@ -8,6 +8,7 @@ import { EnginePool } from '@/engine/pool';
 import { workerTransport } from '@/engine/transport';
 import { lineOfTree, readRecord } from '@/library/record';
 import type { GameRecord, ReviewRecord, ReviewSummary } from '@/library/types';
+import { stageClock } from '@/review/pace';
 import { runReview, type ReviewProgress } from '@/review/run';
 import type { ReviewSettings } from '@/review/settings';
 import { gameStatistics } from '@/review/statistics';
@@ -239,7 +240,7 @@ async function reviewGame(gameId: string, signal: AbortSignal): Promise<void> {
   let latest = previous?.evidence ?? empty;
   let lastSave = performance.now();
   let lastPublish = 0;
-  let stageStart = { stage: '', at: 0 };
+  const timeLeft = stageClock();
   useReviews.setState({ job: { gameId, line, evidence: latest, progress: null, remaining: null } });
 
   try {
@@ -252,11 +253,9 @@ async function reviewGame(gameId: string, signal: AbortSignal): Promise<void> {
       onUpdate: (found, progress) => {
         latest = found;
         const now = performance.now();
-        if (stageStart.stage !== progress.stage) stageStart = { stage: progress.stage, at: now };
+        const remaining = timeLeft(progress, now);
         if (now - lastPublish > PUBLISH_EVERY_MS || progress.done === progress.total) {
           lastPublish = now;
-          const elapsed = now - stageStart.at;
-          const remaining = progress.stage === 'survey' && progress.done >= 3 ? (elapsed / progress.done) * (progress.total - progress.done) : null;
           useReviews.setState({ job: { gameId, line, evidence: found, progress, remaining } });
         }
         if (now - lastSave > SAVE_EVERY_MS) {

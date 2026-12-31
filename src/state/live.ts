@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 import { positionStatus } from '@/chess/position';
+import type { Download } from '@/engine/file';
 import { LiveAnalysis, type LiveConfig, type LiveState } from '@/engine/live';
-import { canUseThreads, workerTransport } from '@/engine/transport';
+import { canUseThreads, watchDownloads, workerTransport } from '@/engine/transport';
 import type { SearchLimit, SearchRequest } from '@/engine/types';
 import type { EngineSettings, LiveSettings } from './settings';
 
@@ -37,6 +38,10 @@ const initial: LiveState = {
 };
 
 export const useLive = create<LiveState>()(() => initial);
+
+/** The engine's file while it is on its way from a website. All engines of the page share it, those of a review as well. */
+export const useDownload = create<{ download: Download | null }>()(() => ({ download: null }));
+watchDownloads((download) => useDownload.setState({ download }));
 
 let analysis: LiveAnalysis | null = null;
 

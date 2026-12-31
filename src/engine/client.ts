@@ -25,7 +25,7 @@ export class EngineError extends Error {
 export interface ClientOptions {
   threads?: number;
   hashMb?: number;
-  /** How long loading may take. The full engine is a 113 MB file. */
+  /** How long the engine may take to get ready once its file is there. */
   startTimeoutMs?: number;
   /**
    * Silence after which the engine is asked whether it is still there. As much silence again means it is not.
@@ -110,6 +110,7 @@ export class EngineClient {
     transport.onLine = (text) => this.listener?.(parseUciLine(text, this.turn));
     transport.onFailure = (error) => this.onDeath?.(new EngineError('crash', error.message));
 
+    if (transport.loaded) await this.arrival(transport.loaded);
     await this.exchange('uci', this.config.startTimeoutMs, (message) => {
       if (message.type === 'id' && message.field === 'name') this.name = message.value;
       if (message.type === 'option') this.options.set(message.option.name, message.option);
@@ -121,6 +122,19 @@ export class EngineClient {
     this.multiPv = 1;
     await this.exchange('isready', this.config.startTimeoutMs, (message) => message.type === 'readyok');
     this.running = true;
+  }
+
+  /** Waits for the engine's file, however long that takes. The engine can die or be shut down in the meantime. */
+  private arrival(loaded: Promise<void>): Promise<void> {
+    return new Promise((resolve, reject) => {
+      const died = (error: EngineError) => reject(error);
+      this.onDeath = died;
+      void loaded.then(() => {
+        // By now, another engine may have taken the place of this one.
+        if (this.onDeath === died) this.onDeath = null;
+        resolve();
+      });
+    });
   }
 
   /** Starts the engine if it is not running, with as many attempts as a search gets. */
