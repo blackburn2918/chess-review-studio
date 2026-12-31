@@ -234,6 +234,18 @@ How far these numbers can be trusted:
 - **Between a level of 820 and 2100** no labels were compared with this app.
 - **Brilliant** became a little stricter between strong players, because on a steeper curve more positions count as won without the sacrifice.
 
+### The small engine
+
+Phones and tablets start with the small network of Stockfish: 7 MB instead of 113, and a third of the memory. The same games with both:
+
+| The same label as on Chess.com | Full engine | Small engine |
+| --- | --- | --- |
+| The 18 games at Standard | 66.6% | 63.2% |
+| The 18 games at Quick | 60.4% | 58.4% |
+| The 16 games of titled players at Quick | 57.1% | 55.9% |
+
+So the small engine costs less than going from Standard to Quick. On a phone it is better to keep Standard and the small engine than the reverse.
+
 ### Where the new rules come from
 
 open-brilly-finder has published 77,696 moves of titled players with Chess.com's label, its evaluation of the move and that of its best move.

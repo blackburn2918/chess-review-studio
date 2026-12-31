@@ -23,12 +23,13 @@ there; the page only delivers its files.
 - **Phones and tablets start with the small engine**, because a page may use little memory there. Its labels differ a little from those of the full
   one ([how much](docs/CLASSIFICATION.md#the-small-engine)). *Settings, Live engine, Networks* changes it for the live board and for reviews.
 - The live engine uses one thread there. The headers that threads need cannot be set on GitHub Pages.
+- This was tried with Chromium in the size of a phone and with WebKitGTK, which shares its engine with Safari, but not on a real phone.
 - Every browser has a library of its own. *Settings, Your games, Export all* saves the games as PGN, to import them somewhere else.
 
 ## On your own computer
 
 You need [Node.js](https://nodejs.org) 22.12 or newer and a current browser. The app was tested in Firefox 161 and in the
-Chromium browser of the Claude desktop app. Chrome and Edge are built on Chromium too, but were not tried, and neither was Safari.
+Chromium browser of the Claude desktop app. Chrome and Edge are built on Chromium too, but were not tried, and neither was Safari itself.
 
 ```bash
 npm install

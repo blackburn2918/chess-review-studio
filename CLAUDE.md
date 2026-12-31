@@ -43,12 +43,15 @@ Reply in English or Hinglish (Hindi in Roman script). Never use Devanagari.
 
 ## State on 2026-12-31
 
-- All features of the original specification are built, and all 404 tests pass. The app was tried in Firefox and in the Chromium pane of
+- All features of the original specification are built, and all 432 tests pass. The app was tried in Firefox and in the Chromium pane of
   the Claude desktop app, everything about the labels since then (Great, Book, level, mates) only in headless Chromium.
+- The website is ready but not online yet. The user has to make the repository public and to switch Pages on (Settings, Pages, Source "GitHub
+  Actions"), because a cloud session may not change settings on GitHub. After that a push to `main` puts it online.
+- The user asked for an Android app, too. The website can be installed there from Chrome's menu. An APK was offered and is not decided.
 - The same label as on Chess.com: 66.6% in 18 games of players rated mostly 390 to 830 (63.4% with the first version), 60.1% in 16 games of
   titled players (54.1%).
 - Next: Chess.com's Mistakes. 43% of them do not follow from the points, perhaps because it matters whether the move loses material. After
   that a larger openings table. Both are described under "What is still different" in section 8 of `docs/CLASSIFICATION.md`.
 - Open compared with Chess.com: Tricky, which needs games reviewed after 2026-12-15, and everything between a rating of 820 and 2100.
-- Not checked: Safari, a regular Chrome or Edge, real phones and tablets (only iPad size and touch in headless Chromium), machines with
-  little memory.
+- Not checked: Safari itself (only WebKitGTK, which shares its engine), a regular Chrome or Edge, real phones and tablets (only their sizes and
+  touch in headless Chromium), machines with little memory.

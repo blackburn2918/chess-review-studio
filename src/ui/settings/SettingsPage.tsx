@@ -153,7 +153,7 @@ export function SettingsPage() {
       </Section>
 
       <Section title="Live engine" note={`${engineName || 'Stockfish 18'}, running on this device.${threads ? '' : ' This page was opened without the headers that threads need, so it uses one thread.'}`}>
-        <Row label="Networks" hint={engine.net === 'full' ? 'The official networks of Stockfish 18, 113 MB' : 'A small network of 7 MB. Clearly weaker: use it only when memory is short.'}>
+        <Row label="Networks" hint={engine.net === 'full' ? 'The official networks of Stockfish 18: 113 MB to load, and 600 MB of memory. Reviews use them too.' : "A small network of 7 MB that needs a third of the memory. Slightly fewer labels agree with Chess.com's. Reviews use it too."}>
           <Segmented<'full' | 'lite'> label="Networks" value={engine.net} onChange={(net) => updateGroup('engine', { net })} options={[{ value: 'full', label: 'Full' }, { value: 'lite', label: 'Lite' }]} />
         </Row>
         <Row label="Depth" hint="0 searches until the position changes"><NumberField label="Live depth" value={live.depth} min={0} max={60} onChange={(depth) => updateGroup('live', { depth: Math.round(depth) })} /></Row>
