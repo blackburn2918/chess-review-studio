@@ -186,6 +186,8 @@ standard strength:
 - **The rules for Great and Book were found on these games**, so other games will probably match less well. Three games are few.
 - **The rest looks like the engines.** All four extra Great moves are in Kasparov - Topalov, where the two engines see different things: after
   32.Qxa6+ Chess.com shows +2.92, and Stockfish 18 stays at +0.52 even at depth 23.
+- **Accuracy** in the rapid game is 70.4 and 64.5 here. The average of Chess.com's move scores is 64.9 and 58.4, further apart than the
+  typical 3 points. The new rules did not change this. Many of the largest differences are in the last moves before the mate.
 - **A lower limit for Great**, 0.05 instead of 0.10, would find 13 of the 16 and add 5 others. With so few games that is no reason to change it.
 - **Two ideas did not help:** a curve that depends on the rating (3.25 points off on accuracies left out of the fit, 3.23 without it), and calling a
   nearly best move Best (at most 65 of the 111 labels right, instead of 67).
