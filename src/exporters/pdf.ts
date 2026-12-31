@@ -14,6 +14,8 @@ import type { ReviewedGame } from './annotated';
 
 export interface PdfOptions {
   evidence: GameEvidence | null;
+  /** The curve for the graph, at the level of the game. */
+  curve: number;
   orientation: Color;
   /** Number of diagrams with an explanation. */
   moments: number;
@@ -175,7 +177,7 @@ function drawDiagram(page: PDFPage, fonts: Fonts, fen: string, orientation: Colo
 }
 
 /** White's winning chances over the game: the dark part above the curve is Black's share. */
-function drawGraph(writer: Writer, { verdicts }: ReviewedGame, evidence: GameEvidence): void {
+function drawGraph(writer: Writer, { verdicts }: ReviewedGame, evidence: GameEvidence, curve: number): void {
   const height = 86;
   writer.need(height + 26);
   const { page } = writer;
@@ -183,7 +185,7 @@ function drawGraph(writer: Writer, { verdicts }: ReviewedGame, evidence: GameEvi
   const width = WIDTH - 34;
   const count = Math.max(1, evidence.positions.length - 1);
   let last = 50;
-  const values = evidence.positions.map((position) => (last = position?.lines[0] ? 100 * expectedPoints(position.lines[0].score, 'w') : last));
+  const values = evidence.positions.map((position) => (last = position?.lines[0] ? 100 * expectedPoints(position.lines[0].score, 'w', curve) : last));
   const spot = (ply: number, value: number) => ({ x: (ply / count) * width, y: height - (value / 100) * height });
 
   page.drawRectangle({ x: left, y: top - height, width, height, color: hex('#4a423b') });
@@ -380,7 +382,7 @@ export async function reviewPdf(game: ReviewedGame, options: PdfOptions): Promis
   writer.y -= 4;
 
   drawFigures(writer, game);
-  if (options.evidence && game.stats) drawGraph(writer, game, options.evidence);
+  if (options.evidence && game.stats) drawGraph(writer, game, options.evidence, options.curve);
   drawMoments(writer, game, options);
   drawMoves(writer, game);
 

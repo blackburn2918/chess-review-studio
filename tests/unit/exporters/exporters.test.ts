@@ -1,8 +1,10 @@
+import { decodePDFRawStream, PDFDocument, PDFRawStream } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { parsePgn } from '@/chess/pgn';
 import { gameNodes, mainline, nodeOf, treeFromLine } from '@/chess/tree';
 import { classifyGame } from '@/classification/classify';
 import { DEFAULT_CLASSIFICATION as config } from '@/classification/config';
+import { expectedPoints } from '@/classification/expectedPoints';
 import { explain } from '@/classification/explain';
 import { annotatedPgn, fileName, type AnnotationOptions, type ReviewedGame } from '@/exporters/annotated';
 import { encodable, isReadable, reviewPdf } from '@/exporters/pdf';
@@ -82,9 +84,22 @@ describe('PDF report', () => {
   });
 
   it('is made with and without a review, and with unusual names', async () => {
-    const reviewed = await reviewPdf(game, { evidence, orientation: 'b', moments: 6 });
-    const plain = await reviewPdf({ ...game, verdicts: [], stats: null, analysedBy: null, headers: { White: 'आनंद', Black: 'Магнус' } }, { evidence: null, orientation: 'w', moments: 6 });
+    const reviewed = await reviewPdf(game, { evidence, curve: config.curve, orientation: 'b', moments: 6 });
+    const plain = await reviewPdf({ ...game, verdicts: [], stats: null, analysedBy: null, headers: { White: 'आनंद', Black: 'Магнус' } }, { evidence: null, curve: config.curve, orientation: 'w', moments: 6 });
     for (const data of [reviewed, plain]) expect(new TextDecoder().decode(data.slice(0, 5))).toBe('%PDF-');
     expect(reviewed.length).toBeGreaterThan(plain.length);
+  });
+
+  it('draws the winning chances on the curve of the game, like the graph on the screen', async () => {
+    /** The heights in the graph, measured from its top. */
+    const heights = async (curve: number) => {
+      const { context } = await PDFDocument.load(await reviewPdf(game, { evidence, curve, orientation: 'w', moments: 0 }));
+      const streams = context.enumerateIndirectObjects().flatMap(([, object]) => (object instanceof PDFRawStream ? [new TextDecoder('latin1').decode(decodePDFRawStream(object).decode())] : []));
+      return streams.join('\n').match(/^[\d.]+ [\d.]+ l$/gm)!.map((line) => Number(line.split(' ')[1]));
+    };
+    const at = (curve: number) => Number((86 * (1 - expectedPoints(evidence.positions[1]!.lines[0]!.score, 'w', curve))).toFixed(2));
+    expect(at(0.0065)).not.toBe(at(0.0037));
+    expect(await heights(0.0065)).toContain(at(0.0065));
+    expect(await heights(0.0037)).toContain(at(0.0037));
   });
 });

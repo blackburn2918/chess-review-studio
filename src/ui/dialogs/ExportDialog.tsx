@@ -21,7 +21,7 @@ const OPTIONS: { key: keyof AnnotationOptions; label: string }[] = [
 export function ExportDialog({ onClose }: { onClose: () => void }) {
   const { info, tree, orientation } = useGame();
   const fen = useGame((state) => currentNode(state).fen);
-  const { verdicts, stats, opening, explainMove, evidence, source } = useAnalysis();
+  const { verdicts, stats, opening, explainMove, evidence, source, config } = useAnalysis();
   const reviewed = verdicts.some(Boolean);
   const [format, setFormat] = useState<Format>(reviewed ? 'annotated' : 'plain');
   const [options, setOptions] = useState<AnnotationOptions>({ evaluations: true, comments: true, variations: true });
@@ -49,7 +49,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
     setError(null);
     try {
       const { reviewPdf } = await import('@/exporters/pdf');
-      const data = await reviewPdf(game, { evidence, orientation, moments: 6, rasterize: rasterizeText });
+      const data = await reviewPdf(game, { evidence, curve: config.curve, orientation, moments: 6, rasterize: rasterizeText });
       downloadFile(fileName(info.headers, 'pdf'), data, 'application/pdf');
       onClose();
     } catch (reason) {

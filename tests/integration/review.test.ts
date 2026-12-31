@@ -70,7 +70,7 @@ describe('reviewing real games with Stockfish 18', () => {
     expect(lineOfTree(again!.tree).moves.map((move) => move.uci)).toEqual(line.moves.map((move) => move.uci));
     expect(mainline(again!.tree)[31]).toMatchObject({ nags: [3] });
 
-    const pdf = await reviewPdf(reviewed, { evidence, orientation: 'w', moments: 4 });
+    const pdf = await reviewPdf(reviewed, { evidence, curve: DEFAULT_CLASSIFICATION.curve, orientation: 'w', moments: 4 });
     expect(new TextDecoder().decode(pdf.slice(0, 5))).toBe('%PDF-');
     expect(pdf.length).toBeGreaterThan(8000);
   });
