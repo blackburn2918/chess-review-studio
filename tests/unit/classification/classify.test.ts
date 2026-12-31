@@ -308,12 +308,27 @@ describe('Miss', () => {
     expect(lastKind(line, facts(0.74, 0.75, 0.6))).toBe('mistake');
   });
 
-  it('is a short forced mate that was missed while the position stays good', () => {
+  it('is a short forced mate that was let go, however good the position still is', () => {
     const mateFacts = (after: number) =>
       evidenceFor(line, { 1: { lines: [['e5', mate(4)]] }, 2: { lines: [['e4', mate(3)]] }, 3: { lines: [['e5', worth(after)]] } });
-    expect(lastKind(line, mateFacts(0.8))).toBe('miss');
-    expect(lastKind(line, mateFacts(0.5))).toBe('blunder');
-    expect(lastKind(line, mateFacts(0.97))).toBe('good');
+    expect([0.97, 0.8, 0.5].map((after) => lastKind(line, mateFacts(after)))).toEqual(['miss', 'miss', 'miss']);
+    expect(classify(line, mateFacts(0.97)).at(-1)!.mate).toEqual({ kind: 'gone', mate: 3 });
+  });
+
+  it('is a mate in two that takes three moves longer, but not one that takes two', () => {
+    const slowMate = (after: number) => evidenceFor(line, { 1: { lines: [['e5', mate(3)]] }, 2: { lines: [['e4', mate(2)]] }, 3: { lines: [['e5', mate(after)]] } });
+    expect([1, 2, 3, 4].map((after) => lastKind(line, slowMate(after)))).toEqual(['best', 'excellent', 'good', 'miss']);
+  });
+});
+
+describe('a mate for the opponent', () => {
+  it('counts even when hardly any points were left to lose', () => {
+    const line = lineOf('a3');
+    const allows = (before: number, moves: number) => lastKind(line, evidenceFor(line, { 0: { lines: [['e4', cp(before)]] }, 1: { lines: [['e5', mate(-moves)]] } }));
+    expect([allows(-1300, 2), allows(-1300, 6), allows(-800, 6), allows(0, 6)]).toEqual(['mistake', 'good', 'inaccuracy', 'blunder']);
+    // Losing half a point is a Blunder with or without the mate.
+    const even = evidenceFor(line, { 0: { lines: [['e4', cp(0)]] }, 1: { lines: [['e5', mate(-2)]] } });
+    expect(classify(line, even)[0]).toMatchObject({ kind: 'blunder', mate: null });
   });
 });
 

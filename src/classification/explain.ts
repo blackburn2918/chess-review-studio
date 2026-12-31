@@ -8,6 +8,7 @@ import { turnsGame, type MoveClass, type MoveVerdict } from './classify';
 import type { ClassificationConfig } from './config';
 import type { GameEvidence, GameLine } from './evidence';
 import { expectedPoints, formatScore } from './expectedPoints';
+import { LOST_ANYWAY, SHORT_MATE, STILL_WON, type MateChange } from './mates';
 
 /** What kind of error a move was. Used to find mistakes that keep coming back. */
 export const THEMES = {
@@ -222,11 +223,60 @@ function achievement({ verdict: { move, scoreAfter }, previous, reply }: Facts):
 
 const LIMIT_NAME = { inaccuracy: 'good', mistake: 'inaccuracy', blunder: 'mistake' } as const;
 
+const count = (moves: number) => `${moves} ${moves === 1 ? 'move' : 'moves'}`;
+const pawns = (centipawns: number) => String(centipawns / 100);
+
+/** What follows when a mate takes longer, by its length. */
+const SLOWER_RULE: Partial<Record<number, string>> = {
+  1: 'One move longer is Excellent, more is a Miss.',
+  2: 'One move longer is Excellent, two are Good, more is a Miss.',
+  3: 'Up to two moves longer is Excellent, more is Good.',
+  4: 'Up to three moves longer is Excellent, more is Good.',
+};
+
+/** The rule behind a class that comes from a forced mate. */
+function describeMateRule(change: MateChange, kind: MoveClass): string {
+  const [short, long] = [`a mate in ${SHORT_MATE} or less`, `a mate in ${SHORT_MATE + 1} or more`];
+  switch (change.kind) {
+    case 'slower':
+      return `There was a mate in ${change.mate}, and now it takes ${count(change.by)} longer. ${SLOWER_RULE[change.mate] ?? 'With a mate that long any later one is Excellent.'}`;
+    case 'gone':
+      return `There was a mate in ${change.mate}, and it is gone. ${
+        change.mate <= SHORT_MATE ? `Letting ${short} go is always a Miss.` : `Letting ${long} go is Good with more than ${pawns(STILL_WON)} pawns left, otherwise a Miss.`
+      }`;
+    case 'allowed':
+      return `It lets the opponent mate in ${change.mate}. ${
+        change.mate <= SHORT_MATE
+          ? `Allowing ${short} is at least a Mistake.`
+          : `Allowing ${long} is at least an Inaccuracy, but Good when the position was ${pawns(LOST_ANYWAY)} pawns or more behind anyway.`
+      }`;
+    case 'sooner':
+      return `The opponent had a mate in ${change.mate + change.by}, now it is one in ${change.mate}. ${
+        kind === 'excellent' ? 'When the game is lost anyway, that is Excellent.' : 'To be mated that much sooner is an Inaccuracy.'
+      }`;
+  }
+}
+
+/** One sentence for a sound move whose class comes from a forced mate. */
+function describeMateChange(change: MateChange, opponent: string, best: string): string {
+  switch (change.kind) {
+    case 'slower':
+      return `It still mates, but ${count(change.by)} later than ${best}.`;
+    case 'gone':
+      return `It lets a mate in ${change.mate} go, but the position stays won.`;
+    case 'allowed':
+      return `The position was lost anyway, but now ${opponent} has a forced mate in ${change.mate}.`;
+    case 'sooner':
+      return 'The mate could not be stopped any more.';
+  }
+}
+
 function describeRule({ verdict, config }: Facts): string {
   const { kind, bestPoints, playedPoints, loss, alternative, offer, scoreAfter, move, gift } = verdict;
   const change = `Expected points ${points(bestPoints)} → ${points(playedPoints)}`;
   const lost = `${change}, a loss of ${points(loss)}`;
   const after = points(expectedPoints(scoreAfter, move.color, config.curve));
+  if (verdict.mate) return describeMateRule(verdict.mate, kind);
   switch (kind) {
     case 'book':
       return `The move belongs to a known opening line and loses ${points(loss)}, less than ${points(config.bookMaxLoss)}.`;
@@ -251,9 +301,7 @@ function describeRule({ verdict, config }: Facts): string {
         verdict.problem?.kind === 'bait' ? verdict.problem.cost : (verdict.problem?.gap ?? 0),
       )} (at least ${points(config.trickyMinTrap)}).`;
     case 'miss':
-      return gift >= config.missMinGift
-        ? `${lost}. The opponent's last move had given away ${points(gift)}, and that chance is gone again.`
-        : `${lost}. A short forced mate was missed, but the position is still good.`;
+      return `${lost}. The opponent's last move had given away ${points(gift)}, and that chance is gone again.`;
     default:
       return `${lost}. From ${points(config[LIMIT_NAME[kind]])} on it is ${article(CLASS_NAME[kind].toLowerCase())}.`;
   }
@@ -354,7 +402,10 @@ export function explain(
 
     case 'excellent':
     case 'good': {
-      headline = kind === 'excellent' ? `Practically as good as ${bestText}.` : `A sound move. ${bestText} was slightly better.`;
+      headline =
+        verdict.mate ? describeMateChange(verdict.mate, sideName(opposite(move.color)), bestText)
+        : kind === 'excellent' ? `Practically as good as ${bestText}.`
+        : `A sound move. ${bestText} was slightly better.`;
       const what = achievement(facts);
       if (what) details.push(what);
       addBest();

@@ -3,6 +3,7 @@ import { classifyGame } from '@/classification/classify';
 import { DEFAULT_CLASSIFICATION as config } from '@/classification/config';
 import type { GameEvidence, GameLine } from '@/classification/evidence';
 import { explain, lineText, moveText } from '@/classification/explain';
+import type { Score } from '@/engine/types';
 import { cp, evidenceFor, lineOf, mate, over, worth } from '../../support/evidence';
 
 const opening = { eco: 'C50', name: 'Italian Game' };
@@ -98,6 +99,32 @@ describe('explanations of good moves', () => {
       headline: 'The only good move: it keeps the win.',
       rule: 'The second-best move gives 0.60 instead of 0.86. A gap of 0.10 makes a move Great.',
     });
+  });
+
+  it('says what happened to a mate instead of counting points that were not lost', () => {
+    const line = lineOf('a3');
+    const after = (before: Score, now: Score) => explainLast(line, evidenceFor(line, { 0: { lines: [['e4', before]] }, 1: { lines: [['e5', now]] } }));
+    expect(after(mate(2), mate(3))).toMatchObject({
+      kind: 'good',
+      headline: 'It still mates, but 2 moves later than 1.e4.',
+      rule: 'There was a mate in 2, and now it takes 2 moves longer. One move longer is Excellent, two are Good, more is a Miss.',
+    });
+    expect(after(mate(1), mate(1))).toMatchObject({ kind: 'excellent', headline: 'It still mates, but 1 move later than 1.e4.' });
+    expect(after(mate(2), mate(6))).toMatchObject({ kind: 'miss', headline: 'A missed chance: 1.e4 starts a forced mate in 2.' });
+    expect(after(mate(6), cp(900))).toMatchObject({
+      kind: 'good',
+      headline: 'It lets a mate in 6 go, but the position stays won.',
+      rule: 'There was a mate in 6, and it is gone. Letting a mate in 4 or more go is Good with more than 2.25 pawns left, otherwise a Miss.',
+    });
+    expect(after(mate(3), cp(900))).toMatchObject({ kind: 'miss', rule: 'There was a mate in 3, and it is gone. Letting a mate in 3 or less go is always a Miss.' });
+    expect(after(cp(-1300), mate(-6))).toMatchObject({
+      kind: 'good',
+      headline: 'The position was lost anyway, but now Black has a forced mate in 6.',
+      rule: 'It lets the opponent mate in 6. Allowing a mate in 4 or more is at least an Inaccuracy, but Good when the position was 9.5 pawns or more behind anyway.',
+    });
+    expect(after(cp(-1300), mate(-2))).toMatchObject({ kind: 'mistake', rule: 'It lets the opponent mate in 2. Allowing a mate in 3 or less is at least a Mistake.' });
+    expect(after(mate(-6), mate(-4))).toMatchObject({ kind: 'excellent', headline: 'The mate could not be stopped any more.', rule: 'The opponent had a mate in 6, now it is one in 4. When the game is lost anyway, that is Excellent.' });
+    expect(after(mate(-6), mate(-1))).toMatchObject({ kind: 'inaccuracy', rule: 'The opponent had a mate in 6, now it is one in 1. To be mated that much sooner is an Inaccuracy.' });
   });
 
   it('says which error a Great capture punishes', () => {

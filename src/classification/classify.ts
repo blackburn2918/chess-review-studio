@@ -5,6 +5,7 @@ import type { Score } from '@/engine/types';
 import type { ClassificationConfig } from './config';
 import type { AcceptedOffer, EvidenceLine, GameEvidence, GameLine, PositionEvidence } from './evidence';
 import { expectedPoints, sameScore } from './expectedPoints';
+import { labelByMate, mateChange, type MateChange } from './mates';
 import { acceptedLine, findOffer, isTempting, type Offer } from './offer';
 
 /** From best to worst, the order in which lists show them. */
@@ -45,6 +46,8 @@ export interface MoveVerdict {
   /** The offer is a sound sacrifice in the sense of the Brilliant class, whatever class the move got. */
   isSacrifice: boolean;
   problem: Problem | null;
+  /** Set when the class follows from what happened to a forced mate, and not from the points. */
+  mate: MateChange | null;
   /** What the opponent's last move had given away. */
   gift: number;
 }
@@ -123,8 +126,6 @@ function mateIn(score: Score, move: AppliedMove, played: boolean): number | null
   return moves > 0 ? moves + (played ? 1 : 0) : null;
 }
 
-/** Longest mate whose loss counts as a missed chance even without a mistake by the opponent. */
-const SHORT_MATE = 5;
 /** How far below its earlier level a position may be for a move still to count as a missed chance. */
 const MISS_TOLERANCE = 0.05;
 
@@ -172,6 +173,7 @@ function judge(ply: number, context: Context, evidence: GameEvidence, next: Appl
     accepted,
     isSacrifice,
     problem: null,
+    mate: null,
     gift,
   };
 
@@ -198,11 +200,14 @@ function judge(ply: number, context: Context, evidence: GameEvidence, next: Appl
   if (great) return { ...verdict, kind: 'great' };
   if (isBest) return verdict;
 
-  if (loss >= config.missMinLoss) {
-    const wasGiven = gift >= config.missMinGift && playedPoints >= bestPoints - gift - MISS_TOLERANCE;
-    const wasMate = bestMate !== null && bestMate <= SHORT_MATE && playedPoints >= 0.6;
-    if (wasGiven || wasMate) return { ...verdict, kind: 'miss' };
-  }
+  const change = mateChange(first.score, scoreAfter, move.color);
+  const byMate = change && { ...verdict, kind: labelByMate(change, first.score, scoreAfter, move.color, verdict.kind), mate: change };
+  if (byMate && change.kind !== 'allowed') return byMate;
+
+  const wasGiven = gift >= config.missMinGift && playedPoints >= bestPoints - gift - MISS_TOLERANCE;
+  if (loss >= config.missMinLoss && wasGiven) return { ...verdict, kind: 'miss' };
+  // Where the points alone are as severe, they decide.
+  if (byMate && byMate.kind !== verdict.kind) return byMate;
 
   if (loss >= config.excellent && loss < config.inaccuracy) {
     const problem = findProblem(context, offer, accepted);
