@@ -173,9 +173,10 @@ The Android app has not been seen working on a phone. What was tried:
   the package, a review, the back gesture, a PDF report that arrived whole, the screen kept on during the review, and the change to the small engine after
   Android has ended the page.
 - Google's linter passes without a warning. The shrunk package still contains every method that the page and Android call.
-- The emulator with Android 16 had to run without hardware acceleration. The app was installed there and opened with its icon, and then Android's WebView
-  itself ended with an error about a minute after it was started. An empty test app with nothing but a WebView ended at the same address of the same
-  library. So this says nothing about the app, and the page has not been seen inside of it. How the sounds sound was not checked either, only that they play without errors. Dropping a file was tried with a simulated drop, not by dragging one out of a
+- Android's emulator had to run without hardware acceleration, and there every WebView fails, also that of an empty test app. With Android 16 it ended while
+  it was being created, after the app had been installed and had shown its icon. With Android 15 only the page's own process ended, after about a minute.
+  There the app did what it is meant to do: it stayed open and started the page again within two seconds, three times in a row, while the empty app was
+  closed. The page itself has not been seen inside of the app.
 file manager.
 
 What turned out differently from the plan:
