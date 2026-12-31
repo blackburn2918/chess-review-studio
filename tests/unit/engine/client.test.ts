@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { START_FEN } from '@/chess/position';
 import { EngineClient } from '@/engine/client';
+import { EnginePool } from '@/engine/pool';
 import type { EngineTransport } from '@/engine/transport';
 
 /** An engine that answers at once, but only when its file is there. */
@@ -62,6 +64,35 @@ describe('an engine whose file is still on its way', () => {
     client.dispose();
     await vi.advanceTimersByTimeAsync(10);
     expect(closed.is).toBe('EngineError: The engine was shut down');
+  });
+
+  it('does not keep a review from stopping', async () => {
+    const pool = new EnginePool(() => engineWithFile().transport, 2);
+    const controller = new AbortController();
+    const requests = [1, 2, 3].map(() => ({ fen: START_FEN, multiPv: 1, limit: { depth: 1 } }));
+    const outcome = outcomeOf(pool.run(requests, { signal: controller.signal, onResult: () => undefined, onFailure: () => undefined }));
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(outcome.is).toBe('loading');
+    controller.abort();
+    await vi.advanceTimersByTimeAsync(10);
+    expect(outcome.is).toContain('AbortError');
+    pool.dispose();
+  });
+
+  it('goes on loading for the next search when only one search was given up', async () => {
+    const { transport, arrive } = engineWithFile();
+    const client = new EngineClient(() => transport);
+    const controller = new AbortController();
+    const first = outcomeOf(client.ready(controller.signal));
+    await vi.advanceTimersByTimeAsync(10);
+    controller.abort();
+    const second = outcomeOf(client.ready());
+    await vi.advanceTimersByTimeAsync(10);
+    expect(first.is).toContain('AbortError');
+    expect(second.is).toBe('loading');
+    arrive();
+    await vi.advanceTimersByTimeAsync(10);
+    expect(second.is).toBe('running');
   });
 
   it('does not disturb the next one when its file comes after all', async () => {

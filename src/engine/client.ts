@@ -47,6 +47,16 @@ const STOP_TIMEOUT_MS = 4_000;
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/** Waits for something no longer than until the signal says stop. What was waited for goes on. */
+function until<T>(promise: Promise<T>, signal: AbortSignal | undefined): Promise<T> {
+  if (!signal) return promise;
+  return new Promise((resolve, reject) => {
+    const stop = () => reject(signal.reason as Error);
+    signal.addEventListener('abort', stop, { once: true });
+    void promise.then(resolve, reject).finally(() => signal.removeEventListener('abort', stop));
+  });
+}
+
 /**
  * One Stockfish process. Searches are queued: a new one never starts before the engine has reported the end
  * of the last one. After a crash or a stall the engine is restarted and the search is repeated.
@@ -151,7 +161,8 @@ export class EngineClient {
     for (let attempt = 1; ; attempt++) {
       signal?.throwIfAborted();
       try {
-        await this.start();
+        // On a website the engine can still be on its way, which nobody has to wait for.
+        await until(this.start(), signal);
         return await work();
       } catch (error) {
         if (!(error instanceof EngineError)) throw error;
