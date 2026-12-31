@@ -87,11 +87,16 @@ export function reviewSettings({ strength, depth, lines }: ReviewPreferences): R
   return { depth: preset.depth, nodes: preset.nodes, multiPv: lines };
 }
 
-/** Version 2 allowed a Brilliant move to lose 0.02. All limits are saved, so the old default has to be replaced here. */
-function withNewLimits(saved: Partial<Settings>): Partial<Settings> {
-  const { classification } = saved;
-  if (classification?.brilliantMaxLoss !== 0.02) return saved;
-  return { ...saved, classification: { ...classification, brilliantMaxLoss: DEFAULT_CLASSIFICATION.brilliantMaxLoss } };
+/**
+ * All limits are saved, so a default that has changed since then has to be replaced here. A limit that was chosen
+ * on purpose stays. Version 2 let a Brilliant move lose 0.02, and version 3 asked for a gap of 0.15 for a Great one.
+ */
+function withNewLimits(saved: Partial<Settings>, version: number): Partial<Settings> {
+  if (!saved.classification) return saved;
+  const classification = { ...saved.classification };
+  if (version < 3 && classification.brilliantMaxLoss === 0.02) classification.brilliantMaxLoss = DEFAULT_CLASSIFICATION.brilliantMaxLoss;
+  if (version < 4 && classification.greatMinGap === 0.15) classification.greatMinGap = DEFAULT_CLASSIFICATION.greatMinGap;
+  return { ...saved, classification };
 }
 
 type Group = 'engine' | 'live' | 'review';
@@ -116,8 +121,8 @@ export const useSettings = create<SettingsStore>()(
     }),
     {
       name: 'crs-settings',
-      version: 3,
-      migrate: (saved, version) => (version === 2 ? withNewLimits(saved as Partial<Settings>) : DEFAULT_SETTINGS),
+      version: 4,
+      migrate: (saved, version) => (version === 2 || version === 3 ? withNewLimits(saved as Partial<Settings>, version) : DEFAULT_SETTINGS),
       partialize: ({ update: _update, updateGroup: _updateGroup, updateClassification: _updateClassification, reset: _reset, ...settings }) => settings,
       // Settings added in a later version get their default instead of being undefined.
       merge: (saved, current) => {

@@ -91,6 +91,25 @@ describe('explanations of good moves', () => {
     expect(offer('3qk3/8/8/1p6/2B5/8/3N4/3RK3 w - - 0 1', 'bxc4 Rxd8+ Kxd8')).toBe("In the engine's line, White then wins a queen for a rook and a bishop.");
   });
 
+  it('says what makes a move Great', () => {
+    const line = lineOf('Qe4+', '4k3/8/8/8/3n4/8/2Q5/4K3 w - - 0 1');
+    expect(explainLast(line, evidenceFor(line, { 0: { lines: [['Qe4+', worth(0.86)], ['Qd1', worth(0.6)]] }, 1: { lines: [['Ne6', worth(0.86)]] } }))).toMatchObject({
+      kind: 'great',
+      headline: 'The only good move: it keeps the win.',
+      rule: 'The second-best move gives 0.60 instead of 0.86. A gap of 0.10 makes a move Great.',
+    });
+  });
+
+  it('says which error a Great capture punishes', () => {
+    const line = lineOf('Ke7 Rxd5', '4k3/8/8/3b4/8/8/8/3RK3 b - - 0 1');
+    const result = explainLast(line, evidenceFor(line, { 0: { lines: [['Bf3', worth(0.5)]] }, 1: { lines: [['Rxd5', worth(0.86)], ['Kd2', worth(0.5)]] }, 2: { lines: [['Ke6', worth(0.86)]] } }));
+    expect(result).toMatchObject({ kind: 'great', headline: 'The only good move: it turns the game.' });
+    expect(result.details).toContain('It punishes 1...Ke7.');
+    expect(result.rule).toBe(
+      "The second-best move gives 0.50 instead of 0.86. A gap of 0.10 makes a move Great; a capture also has to punish an error. The opponent's last move changed who is better: before it, White had 0.50 expected points.",
+    );
+  });
+
   it('says that a recapture takes back, not that it wins', () => {
     const line = lineOf('e4 d5 exd5 Qxd5');
     const result = explainLast(line, evidenceFor(line, { 3: { lines: [['Qxd5', cp(30)], ['Nf6', cp(60)]] }, 4: { lines: [['Nc3 Qa5', cp(35)]] } }));

@@ -1,5 +1,4 @@
-import { capturesFor, isHanging } from '@/chess/attacks';
-import { parseBoard, rankOf } from '@/chess/board';
+import { rankOf } from '@/chess/board';
 import { opposite, positionStatus, type AppliedMove } from '@/chess/position';
 import { findThreat, type Threat } from '@/chess/tactics';
 import type { Score } from '@/engine/types';
@@ -69,22 +68,23 @@ function byPoints(loss: number, config: ClassificationConfig): MoveClass {
   return loss < config.mistake ? 'mistake' : 'blunder';
 }
 
-/** Moves that anyone would find: being the only good move does not make them great. */
-function isObvious({ move, previous, before, earlier }: Context): boolean {
+const isRecapture = ({ move, previous }: Context): boolean => move.captured !== undefined && previous?.captured !== undefined && previous.to === move.to;
+
+/** Who is better, as far as a turning point is concerned: 0 losing, 1 about equal, 2 winning. */
+const standing = (value: number, { greatMinAfter }: ClassificationConfig) => (value < greatMinAfter ? 0 : value < 1 - greatMinAfter ? 1 : 2);
+
+/** Whether the opponent's last move was an error that changed who is better. */
+export const turnsGame = ({ bestPoints, gift }: Pick<MoveVerdict, 'bestPoints' | 'gift'>, config: ClassificationConfig): boolean =>
+  gift >= config.missMinGift && standing(bestPoints, config) > standing(bestPoints - gift, config);
+
+/** Moves that Chess.com does not call Great even when they are the only good ones. */
+function isRoutine(context: Context, turns: boolean): boolean {
+  const { move, before, earlier } = context;
   if (move.mate || move.promotion === 'q') return true;
   const { legalMoves, inCheck } = positionStatus(move.before);
   if (legalMoves.length <= (inCheck ? 2 : 1)) return true;
-
-  const board = parseBoard(move.before);
-  const greedy = capturesFor(board, move.color);
-  const own = greedy.find((capture) => capture.from === move.from && capture.to === move.to);
-  if (own && own.value >= greedy[0]!.value) {
-    const isRecapture = previous?.captured !== undefined && previous.to === move.to;
-    if (isRecapture || own.value >= 2) return true;
-  }
-  // The player had to react to something, and even the shallowest search finds the answer.
-  const wasPressed = inCheck || isHanging(board, move.from) || move.enPassant === true;
-  if (wasPressed && before.settledAt <= 2) return true;
+  // Taking something is a find only when it punishes an error that turned the game.
+  if (move.captured && (isRecapture(context) || !turns)) return true;
   // The later moves of a mating combination: the find was the move that started it.
   return mateIn(before.lines[0]!.score, move, false) !== null && earlier !== undefined && mateIn(earlier.score, move, false) !== null;
 }
@@ -93,9 +93,8 @@ const isRetreat = (move: AppliedMove) =>
   !move.captured && move.piece !== 'p' && (move.color === 'w' ? rankOf(move.to) < rankOf(move.from) : rankOf(move.to) > rankOf(move.from));
 
 function findProblem(context: Context, offer: Offer | null, accepted: AcceptedOffer | null): Problem | null {
-  const { move, previous, before, after, config } = context;
-  const isRecapture = move.captured !== undefined && previous?.captured !== undefined && previous.to === move.to;
-  if (isRetreat(move) || isRecapture) return null;
+  const { move, before, after, config } = context;
+  if (isRetreat(move) || isRecapture(context)) return null;
 
   const opponent = opposite(move.color);
   const holds = expectedPoints(after.lines[0]!.score, opponent, config.curve);
@@ -195,7 +194,7 @@ function judge(ply: number, context: Context, evidence: GameEvidence, next: Appl
     bestPoints - alternative.points >= config.greatMinGap &&
     alternative.points <= config.greatMaxAlternative &&
     pointsAfter >= config.greatMinAfter &&
-    !isObvious(context);
+    !isRoutine(context, turnsGame(verdict, config));
   if (great) return { ...verdict, kind: 'great' };
   if (isBest) return verdict;
 

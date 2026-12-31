@@ -4,7 +4,7 @@ import { applyLine, applyMove, moveNumber, opposite, type AppliedMove, type Colo
 import { describeMaterial, findTactics, materialOutcome, netMaterial, type Motif, type Tactic } from '@/chess/tactics';
 import type { Opening } from '@/chess/openings';
 import type { Score } from '@/engine/types';
-import type { MoveClass, MoveVerdict } from './classify';
+import { turnsGame, type MoveClass, type MoveVerdict } from './classify';
 import type { ClassificationConfig } from './config';
 import type { GameEvidence, GameLine } from './evidence';
 import { expectedPoints, formatScore } from './expectedPoints';
@@ -234,8 +234,12 @@ function describeRule({ verdict, config }: Facts): string {
       return `Loses ${points(loss)} (allowed: ${points(config.brilliantMaxLoss)}), offers material worth ${offer?.value ?? 0} ${offer?.value === 1 ? 'pawn' : 'pawns'}, still has ${after} expected points (at least ${points(config.brilliantMinAfter)})${
         alternative ? `, and the best other move gives ${points(alternative.points)} (at most ${points(config.brilliantMaxAlternative)})` : ''
       }.`;
-    case 'great':
-      return `The second-best move gives ${points(alternative?.points ?? 0)} instead of ${points(bestPoints)}. A gap of ${points(config.greatMinGap)} makes a move Great, unless it is a simple recapture or a forced reply.`;
+    case 'great': {
+      const gap = `The second-best move gives ${points(alternative?.points ?? 0)} instead of ${points(bestPoints)}. A gap of ${points(config.greatMinGap)} makes a move Great`;
+      return move.captured
+        ? `${gap}; a capture also has to punish an error. The opponent's last move changed who is better: before it, ${sideName(move.color)} had ${points(bestPoints - gift)} expected points.`
+        : `${gap}.`;
+    }
     case 'best':
       return verdict.isOnlyLegal ? 'There was no other legal move.' : `${change}. Nothing is lost.`;
     case 'excellent':
@@ -323,7 +327,12 @@ export function explain(
 
     case 'great': {
       const after = expectedPoints(scoreAfter, move.color, config.curve);
-      const goal = after >= 0.8 ? 'keeps the win' : after >= 0.53 ? 'keeps the advantage' : after >= 0.44 ? 'keeps the balance' : 'keeps the game alive';
+      const goal =
+        turnsGame(verdict, config) ? 'turns the game'
+        : after >= 0.8 ? 'keeps the win'
+        : after >= 0.53 ? 'keeps the advantage'
+        : after >= 0.44 ? 'keeps the balance'
+        : 'keeps the game alive';
       headline = `The only good move: it ${goal}.`;
       const what = achievement(facts);
       if (what) details.push(what);

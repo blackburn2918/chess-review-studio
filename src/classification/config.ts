@@ -27,7 +27,7 @@ export interface ClassificationConfig {
   /** With a quieter move that is already this good, the sacrifice was not needed. */
   brilliantMaxAlternative: number;
 
-  /** How much worse the second-best move has to be. */
+  /** How much worse the second-best move has to be. With 0.10, every other move would be a mistake. */
   greatMinGap: number;
   greatMaxAlternative: number;
   greatMinAfter: number;
@@ -52,7 +52,7 @@ export const DEFAULT_CLASSIFICATION: ClassificationConfig = {
   brilliantMaxLoss: 0.05,
   brilliantMinAfter: 0.45,
   brilliantMaxAlternative: 0.92,
-  greatMinGap: 0.15,
+  greatMinGap: 0.1,
   greatMaxAlternative: 0.88,
   greatMinAfter: 0.35,
   missMinLoss: 0.1,

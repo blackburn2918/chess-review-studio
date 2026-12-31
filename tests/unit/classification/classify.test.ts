@@ -186,7 +186,7 @@ describe('Brilliant', () => {
       {
         0: { lines: [['Ke2', worth(0.7)], ['Bxb5+', worth(0.6)]] },
         1: { lines: [['a6', worth(0.7)]] },
-        2: { lines: [['Kd3', worth(0.7)], ['Bb3', worth(0.6)]] },
+        2: { lines: [['Kd3', worth(0.7)], ['Bb3', worth(0.65)]] },
         3: { lines: [['Kd7', worth(0.7)]] },
       },
       { 1: ['bxc4 Kd2', worth(0.7)], 3: ['bxc4+ Kc3', worth(0.7)] },
@@ -200,10 +200,58 @@ describe('Great', () => {
   const only = (best: number, second: number, change?: Partial<ClassificationConfig>) =>
     lastKind(line, evidenceFor(line, { 0: { lines: [['e4', worth(best)], ['d4', worth(second)]] }, 1: { lines: [['e5', worth(best)]] } }), change);
 
-  it('is the only good move', () => {
+  it('is the best move when every other one would be a mistake', () => {
     expect(only(0.6, 0.4)).toBe('great');
-    expect(only(0.6, 0.5)).toBe('best');
-    expect(only(0.6, 0.5, { greatMinGap: 0.08 })).toBe('great');
+    expect(only(0.6, 0.49)).toBe('great');
+    expect(only(0.6, 0.51)).toBe('best');
+    expect(only(0.6, 0.51, { greatMinGap: 0.08 })).toBe('great');
+  });
+
+  it('may answer a threat, however quickly the engine finds it', () => {
+    // The knight attacks the queen, and only one square is good.
+    const attacked = lineOf('Qe4+', '4k3/8/8/8/3n4/8/2Q5/4K3 w - - 0 1');
+    const facts = evidenceFor(attacked, { 0: { settledAt: 1, lines: [['Qe4+', worth(0.8)], ['Qd1', worth(0.6)]] }, 1: { lines: [['Ne6', worth(0.8)]] } });
+    expect(lastKind(attacked, facts)).toBe('great');
+  });
+
+  describe('for a capture', () => {
+    // 1...Ke7 leaves the bishop to be taken.
+    const loose = '4k3/8/8/3b4/8/8/8/3RK3 b - - 0 1';
+    const capture = (before: number, best: number, second: number) => {
+      const taking = lineOf('Ke7 Rxd5', loose);
+      const facts = evidenceFor(taking, {
+        0: { lines: [['Bf3', worth(before)]] },
+        1: { lines: [['Rxd5', worth(best)], ['Kd2', worth(second)]] },
+        2: { lines: [['Ke6', worth(best)]] },
+      });
+      return lastKind(taking, facts);
+    };
+
+    it('is given when it punishes an error that changed who is better', () => {
+      expect(capture(0.5, 0.86, 0.5)).toBe('great');
+      expect(capture(0.2, 0.5, 0.2)).toBe('great');
+    });
+
+    it('is not given when the player was winning anyway, or when there was no real error', () => {
+      expect(capture(0.7, 0.86, 0.5)).toBe('best');
+      expect(capture(0.62, 0.68, 0.5)).toBe('best');
+    });
+
+    it("is not given when nothing is known about the opponent's last move", () => {
+      const alone = lineOf('Rxd5', '8/4k3/8/3b4/8/8/8/3RK3 w - - 1 2');
+      const facts = evidenceFor(alone, { 0: { lines: [['Rxd5', worth(0.86)], ['Kd2', worth(0.5)]] }, 1: { lines: [['Ke6', worth(0.86)]] } });
+      expect(lastKind(alone, facts)).toBe('best');
+    });
+
+    it('is never given for a recapture', () => {
+      const back = lineOf('Bxd1 Rxd1', '4k3/8/8/8/6b1/8/8/R2RK3 b - - 0 1');
+      const facts = evidenceFor(back, {
+        0: { lines: [['Kf7', worth(0.5)]] },
+        1: { lines: [['Rxd1', worth(0.86)], ['Kf2', worth(0.5)]] },
+        2: { lines: [['Ke7', worth(0.86)]] },
+      });
+      expect(lastKind(back, facts)).toBe('best');
+    });
   });
 
   it('is not given when the game is decided either way', () => {
@@ -221,14 +269,16 @@ describe('Great', () => {
   });
 
   it('rewards the move that starts a mating combination, not every move after it', () => {
-    const mating = lineOf('Bxf7+ Ke7 Nd5#', 'r2qkbnr/ppp2ppp/2np4/4N3/2B1P3/2N4P/PPPP1PP1/R1BbK2R w KQkq - 0 7');
+    // Legal's mate again: taking the queen is the error that is punished.
+    const mating = lineOf('Bxd1 Bxf7+ Ke7 Nd5#', 'r2qkbnr/ppp2ppp/2np4/4N2b/2B1P3/2N4P/PPPP1PP1/R1BQK2R b KQkq - 0 6');
     const facts = evidenceFor(mating, {
-      0: { lines: [['Bxf7+ Ke7 Nd5#', mate(2)], ['Nxf7', worth(0.3)]] },
-      1: { lines: [['Ke7 Nd5#', mate(1)]] },
-      2: { lines: [['Nd5#', mate(1)], ['Nxc6+', worth(0.25)]] },
-      3: { lines: [['', over('w')]] },
+      0: { lines: [['Nxe5', worth(0.6)]] },
+      1: { lines: [['Bxf7+ Ke7 Nd5#', mate(2)], ['Nxf7', worth(0.3)]] },
+      2: { lines: [['Ke7 Nd5#', mate(1)]] },
+      3: { lines: [['Nd5#', mate(1)], ['Nxc6+', worth(0.25)]] },
+      4: { lines: [['', over('w')]] },
     });
-    expect(classify(mating, facts).map((verdict) => verdict?.kind)).toEqual(['great', 'best', 'best']);
+    expect(classify(mating, facts).map((verdict) => verdict?.kind)).toEqual(['blunder', 'great', 'best', 'best']);
   });
 });
 
