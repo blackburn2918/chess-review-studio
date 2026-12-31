@@ -254,6 +254,19 @@ describe('Great', () => {
       expect(lastKind(alone, facts)).toBe('best');
     });
 
+    it('is given for an even trade, which is like a quiet move', () => {
+      // The knights take each other, and the pawn takes back.
+      const trade = lineOf('Nxd5', '4k3/8/4p3/3n4/8/2N5/8/4K3 w - - 0 1');
+      const facts = evidenceFor(trade, { 0: { lines: [['Nxd5', worth(0.6)], ['Ne4', worth(0.4)]] }, 1: { lines: [['exd5', worth(0.6)]] } });
+      expect(lastKind(trade, facts)).toBe('great');
+    });
+
+    it('is not given for winning a pawn in passing', () => {
+      const passing = lineOf('d5 exd6', '4k3/3p4/8/4P3/8/8/8/4K3 b - - 0 1');
+      const facts = evidenceFor(passing, { 0: { lines: [['d5', worth(0.6)]] }, 1: { lines: [['exd6', worth(0.6)], ['Kd2', worth(0.4)]] }, 2: { lines: [['Kd7', worth(0.6)]] } });
+      expect(lastKind(passing, facts)).toBe('best');
+    });
+
     it('is never given for a recapture', () => {
       const back = lineOf('Bxd1 Rxd1', '4k3/8/8/8/6b1/8/8/R2RK3 b - - 0 1');
       const facts = evidenceFor(back, {
@@ -303,9 +316,15 @@ describe('Miss', () => {
     expect(classify(line, facts(0.5, 0.75, 0.52)).at(-1)!.gift).toBeCloseTo(0.25, 2);
   });
 
-  it('is a plain error when the position ends up worse than before the gift', () => {
-    expect(lastKind(line, facts(0.5, 0.75, 0.4))).toBe('blunder');
+  it('may give back a little more than the gift, but not much more', () => {
+    expect(lastKind(line, facts(0.5, 0.75, 0.37))).toBe('miss');
+    expect(lastKind(line, facts(0.5, 0.75, 0.33))).toBe('blunder');
     expect(lastKind(line, facts(0.74, 0.75, 0.6))).toBe('mistake');
+  });
+
+  it('needs a position in which something was possible', () => {
+    expect(lastKind(line, facts(0.1, 0.38, 0.2))).toBe('miss');
+    expect(lastKind(line, facts(0.1, 0.33, 0.15))).toBe('mistake');
   });
 
   it('is a short forced mate that was let go, however good the position still is', () => {

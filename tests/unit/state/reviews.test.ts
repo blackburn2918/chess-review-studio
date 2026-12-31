@@ -93,8 +93,10 @@ describe('figures that an earlier version has stored', () => {
     expect(useLibrary.getState().games![0]!.review!.accuracy.w).toBe(100);
     expect(await refreshOldFigures()).toBe(0);
 
-    // Version 3 had other rules for Great and Book moves.
-    await useLibrary.getState().update(id, { review: { ...useLibrary.getState().games![0]!.review!, formulas: 3 } });
-    expect(await refreshOldFigures()).toBe(1);
+    // Version 3 had other rules for Great and Book moves, and version 4 knew neither the level of a game nor mates.
+    for (const formulas of [3, 4]) {
+      await useLibrary.getState().update(id, { review: { ...useLibrary.getState().games![0]!.review!, formulas } });
+      expect(await refreshOldFigures()).toBe(1);
+    }
   });
 });

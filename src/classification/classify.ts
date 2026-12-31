@@ -1,4 +1,5 @@
-import { rankOf } from '@/chess/board';
+import { capturesFor } from '@/chess/attacks';
+import { parseBoard, rankOf } from '@/chess/board';
 import { opposite, positionStatus, type AppliedMove } from '@/chess/position';
 import { findThreat, type Threat } from '@/chess/tactics';
 import type { Score } from '@/engine/types';
@@ -80,14 +81,22 @@ const standing = (value: number, { greatMinAfter }: ClassificationConfig) => (va
 export const turnsGame = ({ bestPoints, gift }: Pick<MoveVerdict, 'bestPoints' | 'gift'>, config: ClassificationConfig): boolean =>
   gift >= config.missMinGift && standing(bestPoints, config) > standing(bestPoints - gift, config);
 
+/** Whether a capture is more than a trade, after the best exchange on that square. */
+function winsMaterial(move: AppliedMove): boolean {
+  // The exchanges leave out en passant, which takes a pawn at least for a pawn.
+  if (move.enPassant) return true;
+  const exchange = capturesFor(parseBoard(move.before), move.color).find((capture) => capture.from === move.from && capture.to === move.to);
+  return exchange !== undefined && exchange.value >= 1;
+}
+
 /** Moves that Chess.com does not call Great even when they are the only good ones. */
 function isRoutine(context: Context, turns: boolean): boolean {
   const { move, before, earlier } = context;
   if (move.mate || move.promotion === 'q') return true;
   const { legalMoves, inCheck } = positionStatus(move.before);
   if (legalMoves.length <= (inCheck ? 2 : 1)) return true;
-  // Taking something is a find only when it punishes an error that turned the game.
-  if (move.captured && (isRecapture(context) || !turns)) return true;
+  // Winning something is a find only when it punishes an error that turned the game.
+  if (move.captured && (isRecapture(context) || (!turns && winsMaterial(move)))) return true;
   // The later moves of a mating combination: the find was the move that started it.
   return mateIn(before.lines[0]!.score, move, false) !== null && earlier !== undefined && mateIn(earlier.score, move, false) !== null;
 }
@@ -127,7 +136,9 @@ function mateIn(score: Score, move: AppliedMove, played: boolean): number | null
 }
 
 /** How far below its earlier level a position may be for a move still to count as a missed chance. */
-const MISS_TOLERANCE = 0.05;
+const MISS_TOLERANCE = 0.15;
+/** Expected points that have to have been possible. Below, there was no chance to miss. */
+const MISS_MIN_BEST = 0.35;
 
 function judge(ply: number, context: Context, evidence: GameEvidence, next: AppliedMove | undefined, inBook: boolean, rewarded: Set<string>): MoveVerdict {
   const { move, before, after, earlier, config } = context;
@@ -204,7 +215,7 @@ function judge(ply: number, context: Context, evidence: GameEvidence, next: Appl
   const byMate = change && { ...verdict, kind: labelByMate(change, first.score, scoreAfter, move.color, verdict.kind), mate: change };
   if (byMate && change.kind !== 'allowed') return byMate;
 
-  const wasGiven = gift >= config.missMinGift && playedPoints >= bestPoints - gift - MISS_TOLERANCE;
+  const wasGiven = gift >= config.missMinGift && bestPoints >= MISS_MIN_BEST && playedPoints >= bestPoints - gift - MISS_TOLERANCE;
   if (loss >= config.missMinLoss && wasGiven) return { ...verdict, kind: 'miss' };
   // Where the points alone are as severe, they decide.
   if (byMate && byMate.kind !== verdict.kind) return byMate;

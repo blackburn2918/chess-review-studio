@@ -133,8 +133,14 @@ describe('explanations of good moves', () => {
     expect(result).toMatchObject({ kind: 'great', headline: 'The only good move: it turns the game.' });
     expect(result.details).toContain('It punishes 1...Ke7.');
     expect(result.rule).toBe(
-      "The second-best move gives 0.50 instead of 0.86. A gap of 0.10 makes a move Great; a capture also has to punish an error. The opponent's last move changed who is better: before it, White had 0.50 expected points.",
+      "The second-best move gives 0.50 instead of 0.86. A gap of 0.10 makes a move Great; one that wins material also has to punish an error. The opponent's last move changed who is better: before it, White had 0.50 expected points.",
     );
+  });
+
+  it('says why a trade can be Great', () => {
+    const line = lineOf('Nxd5', '4k3/8/4p3/3n4/8/2N5/8/4K3 w - - 0 1');
+    const facts = evidenceFor(line, { 0: { lines: [['Nxd5', worth(0.6)], ['Ne4', worth(0.4)]] }, 1: { lines: [['exd5', worth(0.6)]] } });
+    expect(explainLast(line, facts)).toMatchObject({ kind: 'great', rule: 'The second-best move gives 0.40 instead of 0.60. A gap of 0.10 makes a move Great, and this capture wins no material.' });
   });
 
   it('says that a recapture takes back, not that it wins', () => {

@@ -286,9 +286,10 @@ function describeRule({ verdict, config }: Facts): string {
       }.`;
     case 'great': {
       const gap = `The second-best move gives ${points(alternative?.points ?? 0)} instead of ${points(bestPoints)}. A gap of ${points(config.greatMinGap)} makes a move Great`;
-      return move.captured
-        ? `${gap}; a capture also has to punish an error. The opponent's last move changed who is better: before it, ${sideName(move.color)} had ${points(bestPoints - gift)} expected points.`
-        : `${gap}.`;
+      if (!move.captured) return `${gap}.`;
+      return turnsGame(verdict, config)
+        ? `${gap}; one that wins material also has to punish an error. The opponent's last move changed who is better: before it, ${sideName(move.color)} had ${points(bestPoints - gift)} expected points.`
+        : `${gap}, and this capture wins no material.`;
     }
     case 'best':
       return verdict.isOnlyLegal ? 'There was no other legal move.' : `${change}. Nothing is lost.`;

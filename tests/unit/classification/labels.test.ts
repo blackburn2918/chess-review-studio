@@ -96,11 +96,11 @@ describe('the games in data/labels', () => {
 
   it.each([
     ['rapid-475-455', { theirs: 4, right: 4, extra: 0 }],
-    ['byrne-fischer-1956', { theirs: 1, right: 1, extra: 0 }],
+    ['byrne-fischer-1956', { theirs: 1, right: 1, extra: 1 }],
     ['kasparov-topalov-1999', { theirs: 11, right: 7, extra: 4 }],
   ])('%s: Great', async (id, great) => expect((await compare(id)).counts.great).toEqual(great));
 
   it('agree on this many labels where all of them are known', async () => {
-    expect(await compare('rapid-475-455')).toMatchObject({ compared: 111, same: 69, counts: { book: { theirs: 5, right: 5, extra: 0 }, miss: { theirs: 7, right: 6, extra: 3 } } });
+    expect(await compare('rapid-475-455')).toMatchObject({ compared: 111, same: 68, counts: { book: { theirs: 5, right: 5, extra: 0 }, miss: { theirs: 7, right: 6, extra: 4 } } });
   });
 });

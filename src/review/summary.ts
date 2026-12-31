@@ -10,10 +10,10 @@ import type { GameStats, SideStats } from './statistics';
 
 /**
  * Goes up whenever the same evidence gives other figures than before. Figures from an older version are then
- * computed again when the app starts. Version 3 brought accuracy and Brilliant moves closer to Chess.com's, and
- * version 4 Great and Book moves.
+ * computed again when the app starts. Version 3 brought accuracy and Brilliant moves closer to Chess.com's,
+ * version 4 Great and Book moves, and version 5 the level of a game and the rules for mates.
  */
-export const FORMULAS = 4;
+export const FORMULAS = 5;
 
 interface SummaryInput {
   line: GameLine;
