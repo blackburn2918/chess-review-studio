@@ -53,7 +53,7 @@ review. The cost is memory, about 570 MB per engine.
 | --- | --- | --- |
 | `src/chess` | Rules (chess.js), game tree, PGN reader, openings, phases, attack maps, exchange evaluation | everything below |
 | `src/engine` | UCI parsing, one-engine client, pool, live analysis, worker transports | UI, classification |
-| `src/classification` | Expected points, thresholds, sacrifice and tactic detection, the eleven classes, explanations | UI, engine |
+| `src/classification` | Expected points, thresholds, the level of a game, forced mates, sacrifice and tactic detection, the eleven classes, explanations | UI, engine |
 | `src/review` | Which searches to run, resume and cancel, accuracy, phases, performance estimate | UI |
 | `src/importers`, `src/exporters` | Lichess, Chess.com, PGN text, annotated PGN, PDF | UI |
 | `src/library` | IndexedDB, search, recurring mistakes | UI |
@@ -63,7 +63,7 @@ The "may not import" column is enforced by the linter, not by convention.
 
 Three decisions carry most of the weight:
 
-1. **Raw engine lines are stored; classes are computed.** Changing a threshold re-labels a game at
+1. **Raw engine lines are stored; classes are computed.** Changing a threshold or a rating re-labels a game at
    once without running the engine again, and any label can be traced back to the numbers behind it.
 2. **All scores are from White's side** from the UCI parser onwards. Side-relative scores never leave
    the engine module. This removes the most common source of sign bugs.
@@ -178,6 +178,10 @@ What turned out differently from the plan:
   Great was a guess from the published wording: it asked for too large a gap, left out answers to a threat, and treated all captures alike.
   It found 5 of 16 Great moves, the new one finds 11. `npm run compare:labels` measures this, so that no rule has to be changed on a guess.
   The review of the rapid game was looked at in headless Chromium, started with settings that the version before had saved.
+- **The rating matters for the labels** after all. A first look at three games had shown nothing, and the plan above calls Chess.com's curve
+  simply unknown. 77,696 published moves with Chess.com's own evaluations then showed that the curve gets steeper with the level of the
+  game, and that forced mates have rules of their own. Both are built in. In games of titled players 60% of the labels are the same now, 54% with
+  the first version. The rules for mates were checked with the finished code against 2,057 of those moves, 1,979 of them right.
 - **Errors that nothing had caught** were invisible: a full disk made saving fail without a word, and a page that could not be loaded stayed
   empty. Both now say what happened.
 
@@ -185,7 +189,7 @@ What turned out differently from the plan:
 
 1. **It will not match Chess.com label for label.** Their Game Review runs on their own closed engine, and their
    rating-dependent curve and accuracy formula are not public. The published rules are followed; the rest is our own and
-   documented. About 60% of the labels are the same ([measurements](CLASSIFICATION.md#8-how-close-it-comes-to-chesscom)).
+   documented. 60% to 67% of the labels are the same ([measurements](CLASSIFICATION.md#8-how-close-it-comes-to-chesscom)).
 2. **A Chess.com game URL needs one player's username.** The documented API has no lookup by game id.
    Saved usernames are tried automatically.
 3. **One game cannot reveal a rating.** The estimate is a comparison with typical games, with a wide range.

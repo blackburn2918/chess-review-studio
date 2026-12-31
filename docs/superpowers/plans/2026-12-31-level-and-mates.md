@@ -33,8 +33,8 @@
 
 **Interfaces:** `levelOf(headers: Readonly<Record<string, string | undefined>>): number | null`, `atLevel(config: ClassificationConfig, level: number | null): ClassificationConfig`. `GameAnalysis` gets `config: ClassificationConfig`, the limits at the level of the open game. `refreshFigures(gameId: string): Promise<void>` in `reviews.ts`. `LabelledGame` gets `level: number | null`.
 
-- [ ] **Step 1: Failing tests:** `levelOf` for two ratings (1200 and 1400: 1300), one, none, `?`, `0` and `99999`; `atLevel` gives 0.9 at 400 and 750, 1.325 at 1325, 1.75 at 1900 and 2800, and the same object for null; the same loss is Good at 600 and a Mistake at 2500; stored figures follow edited ratings.
-- [ ] **Step 2:** Run them, see them fail. **Step 3:** Implement. **Step 4:** Run them and `npm run compare:labels`. Raise the guard. Commit.
+- [x] **Step 1: Failing tests:** `levelOf` for two ratings (1200 and 1400: 1300), one, none, `?`, `0` and `99999`; `atLevel` gives 0.9 at 400 and 750, 1.325 at 1325, 1.75 at 1900 and 2800, and the same object for null; the same loss is Good at 600 and a Mistake at 2500; stored figures follow edited ratings.
+- [x] **Step 2:** Run them, see them fail. **Step 3:** Implement. **Step 4:** Run them and `npm run compare:labels`. Raise the guard. Commit.
 
 ### Task 2: Mates
 
@@ -42,20 +42,20 @@
 
 **Interfaces:** `type MateChange = { kind: 'slower' | 'sooner'; mate: number; by: number } | { kind: 'gone' | 'allowed'; mate: number }`; `mateChange(before: Score, after: Score, color: Color): MateChange | null`; `labelByMate(change: MateChange, before: Score, after: Score, color: Color, byPoints: MoveClass): MoveClass`. `MoveVerdict` gets `mate: MateChange | null`.
 
-- [ ] **Step 1: Failing tests:** one row per cell of the spec, both colours, stalemate; in `explain.test.ts` the rule and headline of a slower, a gone, an allowed and a sooner mate.
-- [ ] **Step 2:** Run them, see them fail. **Step 3:** Implement. **Step 4:** Run them and `npm run compare:labels`. Raise the guard. Commit.
+- [x] **Step 1: Failing tests:** one row per cell of the spec, both colours, stalemate; in `explain.test.ts` the rule and headline of a slower, a gone, an allowed and a sooner mate.
+- [x] **Step 2:** Run them, see them fail. **Step 3:** Implement. **Step 4:** Run them and `npm run compare:labels`. Raise the guard. Commit.
 
 ### Task 3: Miss and Great
 
 **Files:** Modify `src/classification/classify.ts`, `src/classification/explain.ts` and their tests.
 
-- [ ] **Step 1: Failing tests:** a gift in a position under 0.35 is no Miss; one that gives back 0.12 more than the gift is; an even trade that is the only good move is Great and its rule says that it wins nothing; an en passant capture is not.
-- [ ] **Step 2:** Run them, see them fail. **Step 3:** Implement. **Step 4:** Run them and `npm run compare:labels`. Raise the guard. Commit.
+- [x] **Step 1: Failing tests:** a gift in a position under 0.35 is no Miss; one that gives back 0.12 more than the gift is; an even trade that is the only good move is Great and its rule says that it wins nothing; an en passant capture is not.
+- [x] **Step 2:** Run them, see them fail. **Step 3:** Implement. **Step 4:** Run them and `npm run compare:labels`. Raise the guard. Commit.
 
 ### Task 4: Measure, documents, check
 
-- [ ] **Step 1:** `FORMULAS` 5, with the test that old figures are refreshed.
-- [ ] **Step 2:** Measure the 17 and 16 games outside the repository again with the finished code; expected close to 67.5% and 59.9%.
-- [ ] **Step 3:** CLASSIFICATION.md (sections 2, 3, 7, 8), ARCHITECTURE.md, CLAUDE.md, README, data/labels/README.md.
+- [x] **Step 1:** `FORMULAS` 5, with the test that old figures are refreshed.
+- [x] **Step 2:** Measure the 17 and 16 games outside the repository again with the finished code; expected close to 67.5% and 59.9%.
+- [x] **Step 3:** CLASSIFICATION.md (sections 2, 3, 7, 8), ARCHITECTURE.md, CLAUDE.md, README, data/labels/README.md.
 - [ ] **Step 4:** `npm run check`; the finished app in Chromium with a library of the version before.
 - [ ] **Step 5:** Self-review of the whole branch, fixes with tests, push.

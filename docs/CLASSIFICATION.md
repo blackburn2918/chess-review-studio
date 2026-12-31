@@ -23,11 +23,22 @@ An evaluation in pawns says little by itself: two pawns decide an even game and 
 So every evaluation is first turned into *expected points*, from 0 (lost) over 0.5 (even) to 1 (won):
 
 ```
-expected points = 1 / (1 + e^(-0.00368208 × centipawns))
+expected points = 1 / (1 + e^(-0.00368208 × steepness × centipawns))
 ```
 
-The constant ⚙ is the one [Lichess published](https://lichess.org/page/accuracy). A forced mate counts as 1 or 0. Chess.com describes the same idea, but
-adjusts the curve to the players' ratings; how exactly is not public.
+The constant ⚙ is the one [Lichess published](https://lichess.org/page/accuracy). A forced mate counts as 1 or 0.
+
+**The steepness depends on the level of the game**, because the same evaluation decides more between strong players. The level is the average
+of the two ratings in the PGN, or the only one that is known:
+
+| Level | up to 750 | 1000 | 1325 | 1600 | from 1900 | not known |
+| --- | --- | --- | --- | --- | --- | --- |
+| Steepness | 0.9 | 1.08 | 1.33 | 1.53 | 1.75 | 1 |
+
+Chess.com also adjusts its curve to the ratings, but has not published how. The two ends come from games whose labels are known. The
+straight line between them is a guess, because there are hardly any such games between 830 and 1900 ([section 8](#where-the-new-rules-come-from)).
+Ratings are taken as the PGN gives them, although Lichess and FIDE use other scales than Chess.com. The labels, their explanations, the
+evaluation bar and the graphs use this curve. The accuracy (section 5) uses the one with steepness 1 for every game.
 
 A move **loses** the expected points of the engine's first choice minus those of the position after the move. The first
 choice itself loses nothing, even when the next search sees things differently.
@@ -40,11 +51,12 @@ The first rule that applies decides.
 | --- | --- | --- |
 | 1 | **Book** | The move belongs to a line that the openings table knows, and so did all before it. Up to two positions in a row may be missing in the table, because that is only another order of moves. The move loses less than 0.15 ⚙ and is not mate. |
 | 2 | **Brilliant** | A sound sacrifice, see below. |
-| 3 | **Great** | The engine's choice, and every other move is worse by 0.10 ⚙ or more, so it would be a mistake. A capture needs more, see below. Not given when the second-best move still wins easily (0.88 ⚙), when the position stays bad (under 0.35 ⚙), or for forced replies, promotions to a queen, mate itself, and the later moves of a mating combination. |
+| 3 | **Great** | The engine's choice, and every other move is worse by 0.10 ⚙ or more, so it would be a mistake. A capture that wins something needs more, see below. Not given when the second-best move still wins easily (0.88 ⚙), when the position stays bad (under 0.35 ⚙), or for forced replies, promotions to a queen, mate itself, and the later moves of a mating combination. |
 | 4 | **Best** | The engine's first choice, a move with exactly the same evaluation, or an equally short mate. |
-| 5 | **Miss** | Loses 0.10 ⚙ or more, but only gives back what the opponent's last move had given away (at least 0.10 ⚙). Also: a mate in five or fewer moves was missed and the position is still good. |
-| 6 | **Tricky** | Good or Inaccuracy by points, but it sets a real problem, see below. |
-| 7 | **Excellent** | Loses less than 0.02 ⚙ |
+| 5 | *A forced mate* | The move changed something about a forced mate. Then fixed rules decide, [see below](#forced-mates). |
+| 6 | **Miss** | Loses 0.10 ⚙ or more, but mostly gives back what the opponent's last move had given away (at least 0.10 ⚙): the position is at most 0.15 worse than before that move. At least 0.35 must have been possible. |
+| 7 | **Tricky** | Good or Inaccuracy by points, but it sets a real problem, see below. |
+| 8 | **Excellent** | Loses less than 0.02 ⚙ |
 | | **Good** | Loses less than 0.05 ⚙ |
 | | **Inaccuracy** | Loses less than 0.10 ⚙ |
 | | **Mistake** | Loses less than 0.20 ⚙ |
@@ -73,14 +85,26 @@ Leaving the same piece on the same square again is not a new idea and does not c
 
 ### Great captures
 
-In the three games of [section 8](#three-games-that-can-be-measured-again) only two captures are Great on Chess.com, and both turned the
-game. Other captures are not, even where nothing else was good. So here a capture is Great only when, besides the conditions in the table,
+Chess.com calls few captures Great, even where nothing else was good ([the numbers](#where-the-new-rules-come-from)). So here
 
-- it is not a recapture, and
-- the opponent's last move was an error of 0.10 ⚙ or more that changed who is better: from losing (under 0.35 ⚙) to about equal, or
-  from about equal to winning (0.65 or more, the same distance from the other end).
+- a recapture is never Great.
+- A capture that wins nothing, after the best exchange on its square, counts like a quiet move.
+- One that wins material is Great only when the opponent's last move was an error of 0.10 ⚙ or more that changed who is better: from losing
+  (under 0.35 ⚙) to about equal, or from about equal to winning (0.65 or more, the same distance from the other end).
 
 How quickly the engine finds a move does not matter: an answer to a threat can be Great too.
+
+### Forced mates
+
+Chess.com does not judge these moves by points but by fixed rules, which can be read off its own numbers
+([section 8](#where-the-new-rules-come-from)). They are not settings.
+
+| What the move does | Class |
+| --- | --- |
+| It still mates, but later | From a mate in one: one move longer is Excellent, more is a Miss. From two: one is Excellent, two are Good, more is a Miss. From three: up to two are Excellent, more is Good. From four: up to three are Excellent, more is Good. From a longer one: always Excellent. |
+| It lets a mate go | A mate in three or less: a Miss. A longer one: Good with more than 2.25 pawns left, otherwise a Miss. |
+| It lets the opponent mate | In three moves or less: at least a Mistake. In more: at least an Inaccuracy, but Good when the position was 9.5 pawns or more behind anyway. A Miss stays a Miss, and points that say something worse decide. |
+| It is mated sooner than necessary | Excellent. But an Inaccuracy when a mate in three or more is now one in one, or a mate in five or more is now one in two. |
 
 ### Tricky
 
@@ -158,8 +182,8 @@ When the PGN contains the player's real rating, the app shows it next to the est
 | Kasparov 28.Qc3 | Miss | 28.Ra7 was stronger |
 | Carlsen 50.Qh6+ (2016) | Brilliant | The last move of the 2016 world championship |
 
-In these nine games 3.4% of all moves are Brilliant and 5.8% Great. In 16 ordinary games of players rated around 750, it was 4
-Brilliant in 1,278 moves. Great moves were counted there only with an earlier rule, and the games are not in the repository.
+In these nine games 3.4% of all moves are Brilliant and 6.2% Great. The two games with ratings were judged at their level. In 16 ordinary
+games of players rated around 750 there were 4 Brilliant and 26 Great moves among 1,278. Those games are not in the repository.
 
 **Tests.** Every class has tests for moves that must get it. The point limits are tested from both sides, and the special classes also with
 look-alikes that must not get them. A second set reviews real games with the real engine.
@@ -170,75 +194,100 @@ An exact match is not possible. Chess.com's Game Review now runs by default on i
 and its rating-dependent curve, accuracy formula and rating estimate are not published. Its help pages also say that the same move can get
 another label on the website than in the app.
 
+### Results
+
+Measured on 2026-12-31 at standard strength. The second version brought new rules for Great and Book. The third, the one described here,
+also knows the level of a game and the rules for forced mates.
+
+| The same label as on Chess.com | First version | Second | Third |
+| --- | --- | --- | --- |
+| 18 games, nearly all between players rated 390 to 830 (1,471 labels) | 63.4% | 64.2% | 66.6% |
+| 16 games of titled players (1,083 labels) | 54.1% | 55.7% | 60.1% |
+| The rapid game in `data/labels`, 475 against 455 (111 labels) | 56% | 60% | 61% |
+
+In the third version 95.1% of the labels in the 18 games and 92.5% in the 16 games are the same or one step apart. Label by label, with the
+moves that have it only here in brackets:
+
+| Label | On Chess.com, 18 games | First version | Third | On Chess.com, 16 games | First version | Third |
+| --- | --- | --- | --- | --- | --- | --- |
+| Brilliant | 5 | 4 (+4) | 4 (+4) | 23 | 18 (+5) | 16 (+3) |
+| Great | 49 | 11 (+1) | 26 (+6) | 68 | 14 (+6) | 40 (+11) |
+| Best | 483 | 389 (+130) | 384 (+114) | 434 | 326 (+136) | 325 (+106) |
+| Excellent | 307 | 189 (+175) | 179 (+147) | 156 | 77 (+154) | 73 (+127) |
+| Good | 201 | 90 (+106) | 106 (+118) | 73 | 17 (+77) | 22 (+76) |
+| Book | 113 | 99 (+2) | 102 (+4) | 131 | 71 (+7) | 76 (+4) |
+| Inaccuracy | 130 | 63 (+64) | 71 (+51) | 60 | 19 (+51) | 26 (+47) |
+| Mistake | 97 | 30 (+20) | 38 (+15) | 77 | 18 (+21) | 30 (+23) |
+| Miss | 51 | 29 (+14) | 41 (+16) | 34 | 11 (+13) | 22 (+10) |
+| Blunder | 35 | 29 (+16) | 28 (+11) | 27 | 15 (+17) | 21 (+20) |
+
+The 18 games were collected by [ChessProfessor](https://github.com/carlopognant-spec/ChessProfessor), which has no licence, the 16 by
+[open-brilly-finder](https://github.com/Dash1971/open-brilly-finder), which is under the AGPL. So this repository contains only what came out.
+
+How far these numbers can be trusted:
+
+- **The rules for mates and for Miss** were read off games of titled players. The weaker players' games had no part in that, and match
+  better as well.
+- **The two ends of the curve** were chosen on these games. When each game is judged with the steepness that fits the *other* games of its
+  group best, 68.4% of the labels are the same instead of 67.6% with the standard curve (the 16 of the 18 games that have ratings), and
+  59.7% instead of 56.5% (titled players). So the gain does not come from fitting the same games.
+- **Between a level of 820 and 2100** no labels were compared with this app.
+- **Brilliant** became a little stricter between strong players, because on a steeper curve more positions count as won without the sacrifice.
+
+### Where the new rules come from
+
+open-brilly-finder has published 77,696 moves of titled players with Chess.com's label, its evaluation of the move and that of its best move.
+Its names for Miss and Blunder are swapped, as [Eloholic](https://github.com/isharghura/eloholic/blob/main/docs/labels.md) found, a project that
+has compared its own rules with about 1,300 games. These numbers say, read on 2026-12-31:
+
+- **The published limits are right, but the curve is another one.** Of the 22,756 moves without a mate that Chess.com calls Excellent, Good or
+  Inaccuracy, 0.02, 0.05 and 0.10 give 89% to 91% their label on a curve of 0.0071 to 0.0083, and only 57% on one of 0.0037.
+- **The curve depends on the level of the game.** Games between players rated 390 to 830 fit best at 0.0030 to 0.0037, those with an average of
+  about 1900 or more at the steep end. In between there is too little data. Bullet, blitz and rapid do not differ. This app's own
+  evaluations fit best with 0.0031 to 0.0033 and with 0.0055 to 0.0063.
+- **Forced mates have rules of their own.** Applied to Chess.com's evaluations, the ones in [section 3](#forced-mates) give its label in 1,979 of
+  2,057 cases: in all 478 in which a mate takes longer, in all 356 in which it is gone, in 772 of 814 in which the opponent gets one, and in
+  373 of 409 in which it only comes sooner.
+- **A Miss** needs a position in which something was possible, at least about 0.35, and may give back a little more than the gift. Of 2,229
+  such moves without a mate the rule finds 1,520 and marks 420 others. The one before found 1,231 and marked 534 others.
+- **Best is only the first choice.** None of 34,843 other moves got it. Here a move with exactly the same evaluation is Best too: in a trial
+  without that, fewer labels were the same.
+
+The rule for Great comes from the 18 games and the three below. When nothing else was good, Chess.com called 83% of the quiet moves Great,
+none of 26 recaptures, 3 of 4 captures that won nothing, and of the captures that won a piece 8 of 11 that turned the game and 3 of 13
+others. A gap of 0.05 instead of 0.10 would find more of them, 35 of 49 and 56 of 68, but also mark 23 and 37 others instead of 6 and 11, and fewer labels
+would be the same.
+
+### What is still different
+
+- **Mistakes.** On Chess.com 43% of them do not follow from the points. Its own evaluations would make 963 of 6,486 Excellent, nearly all in
+  positions that were lost by five pawns or more, and 1,833 a Blunder. Perhaps it matters whether the move loses material. This is the
+  largest difference that is left.
+- **Openings.** Chess.com knows more lines: only 76 of the 131 Book moves of the titled players are Book here.
+- **The engines.** After 32.Qxa6+ in Kasparov - Topalov Chess.com shows +2.92, and Stockfish 18 stays at +0.52 even at depth 23.
+- **Tricky** could not be compared. Chess.com added it only on 2026-12-15, and none of these games has it.
+- **Accuracy** does not come closer with a curve that depends on the rating: 3.25 points off on games left out of the fit, 3.23 without it.
+
 ### Three games that can be measured again
 
 `npm run compare:labels` compares this app with Chess.com's labels in [data/labels](../data/labels/README.md): 259 half-moves in a rapid
-game between players rated 475 and 455, in Byrne - Fischer 1956 and in Kasparov - Topalov 1999. The labels are from July 2026. At
-standard strength:
+game between players rated 475 and 455, in Byrne - Fischer 1956 and in Kasparov - Topalov 1999. The labels are from July 2026.
 
-| Compared | Chess.com | Right here, before | Right here, now | Extra here, before | Extra here, now |
-| --- | --- | --- | --- | --- | --- |
-| Great, all three games | 16 | 5 | 11 | 4 | 4 |
-| Great, the rapid game alone | 4 | 1 | 4 | 0 | 0 |
-| Book, the rapid game | 5 | 3 | 5 | 0 | 0 |
-| All labels of the rapid game | 111 | 62 (56%) | 67 (60%) | | |
+| Compared | On Chess.com | First version | Second | Third |
+| --- | --- | --- | --- | --- |
+| Great, all three games | 16 | 5 (+4) | 11 (+4) | 12 (+5) |
+| Great, the rapid game alone | 4 | 1 | 4 | 4 |
+| Book, the rapid game | 5 | 3 | 5 | 5 |
+| All labels of the rapid game | 111 | 62 (56%) | 67 (60%) | 68 (61%) |
 
-- **The rules for Great and Book were found on these games**, so other games will probably match less well. Three games are few.
-- **The rest looks like the engines.** All four extra Great moves are in Kasparov - Topalov, where the two engines see different things: after
-  32.Qxa6+ Chess.com shows +2.92, and Stockfish 18 stays at +0.52 even at depth 23.
+- **The rules for Great and Book were found on these games**, and three games are few. The results above say more.
+- **Four of the five extra Great moves** are in Kasparov - Topalov, where the two engines see different things.
 - **Accuracy** in the rapid game is 70.4 and 64.5 here. The average of Chess.com's move scores is 64.9 and 58.4, further apart than the
   typical 3 points. The new rules did not change this. Many of the largest differences are in the last moves before the mate.
-- **A lower limit for Great**, 0.05 instead of 0.10, would find 13 of the 16 and add 5 others. With so few games that is no reason to change it.
-- **An idea that did not help:** calling a nearly best move Best (at most 65 of the 111 labels right, instead of 67).
-- **An idea that was given up too early:** a curve that depends on the rating. It does not bring the accuracy closer (3.25 points off on games left
-  out of the fit, 3.23 without it), and three games showed nothing. For the labels it matters, see below.
-- **Known differences:** when a forced mate takes three or more moves longer than it had to, Chess.com says Good or Miss (three moves in the
-  rapid game), and this app Excellent. Tricky could not be compared, because Chess.com added it only on 2026-12-15.
-
-### Games that the new rules had not seen
-
-The first comparison below used 18 more games, nearly all between players rated 390 to 830, whose labels
-[ChessProfessor](https://github.com/carlopognant-spec/ChessProfessor) has collected. Without a licence they cannot be part of this
-repository. Its figures came out again exactly with the first rules. With the new ones, which were made without these games:
-
-| 18 games, 1,471 half-moves | Before | Now |
-| --- | --- | --- |
-| Great, 49 on Chess.com | 11 right, 1 extra | 24 right, 6 extra |
-| Labels the same | 63.4% | 64.2% |
-
-So the rule for Great holds, though less well than on the three games it was made from. In all 21 games together, when nothing else was good,
-Chess.com called 83% of the quiet moves Great, none of 26 recaptures, and of the captures that win a piece 73% of those that turned the game
-and 23% of the others.
-
-### What Chess.com's own numbers say
-
-[open-brilly-finder](https://github.com/Dash1971/open-brilly-finder) has published 77,696 moves of titled players with Chess.com's label, its
-evaluation of the move and that of its best move. Its names for Miss and Blunder are swapped, as
-[Eloholic](https://github.com/isharghura/eloholic/blob/main/docs/labels.md) found, a project that has compared its own rules with about 1,300
-games. Read on 2026-12-31. **The app does not use this yet.**
-
-- **The published limits are exact, but the curve is another one.** With 0.02, 0.05 and 0.10, a curve of 0.0071 to 0.0083 gives the right label
-  for about 92% of the moves that were not the first choice. The curve used here, 0.0037, gives it for 59%.
-- **The curve depends on the level of the game.** Games between players rated 390 to 830 fit best at 0.0030 to 0.0037, those with an average of
-  about 1900 or more at the steep end. In between there is too little data. Bullet, blitz and rapid do not differ.
-- **Best is only the first choice.** None of 34,843 other moves got it.
-- **A forced mate that takes longer** is judged by how much longer, in all 346 cases from a mate in one to four alike:
-
-  | There was a mate in | Excellent | Good | Miss |
-  | --- | --- | --- | --- |
-  | 1 | 1 move longer | | 2 or more |
-  | 2 | 1 | 2 | 3 or more |
-  | 3 | 1 or 2 | 3 or more | |
-  | 4 | up to 3 | 5 or more | |
-
-- **A forced mate that is gone** was a Miss in all 87 cases when it was a mate in one to three. From four and five it was Good in 89 of 104.
-- **Letting the opponent mate** in one to three moves is a Mistake or Blunder, in four or more mostly Good, when the position was lost anyway.
-- **A Miss** needs a position in which something was possible: at least about 0.35.
-- **A Blunder** is not only a matter of points. Of the moves that lose 0.30 to 0.50 without a gift before, about half are called Mistake.
 
 ### The first comparison
 
-Made on 2026-12-31 at standard strength, before the rules for Great and Book were changed.
+Made on 2026-12-31 at standard strength with the first version.
 
 | Compared | With | Result |
 | --- | --- | --- |
@@ -250,7 +299,7 @@ Made on 2026-12-31 at standard strength, before the rules for Great and Book wer
 | Accuracy | 213 public games, ratings from 115 to 3500 | Typically 3 points apart, 77% within 5; the same player is ahead in 205 games |
 
 - **Other limits would not help.** Fitted to these labels, the first three limits came out at 0.02, 0.05 and 0.10 again, and games
-  left out of the fit did not match any better. The rest probably comes from the two different engines.
+  left out of the fit did not match any better.
 - **Depth helps a little:** 60% of the labels were the same at Quick, 67% at Standard and 69% at Deep (617 moves).
 - **Accuracy and Brilliant were adjusted to Chess.com** on the same day. Before, accuracy followed Lichess's formula and was typically
   7 points apart, and 40 of the 100 Brilliant moves were found. The looser rule for Brilliant finds more of them, and also marks

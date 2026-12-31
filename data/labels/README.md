@@ -26,6 +26,9 @@ proof that other games match as well.
 - `Labels "all"` means that every move has its label. `Labels "notable"` means that Chess.com's list showed only some, as it does unless
   *Move Strength Coloring* is set to *All Moves*: a move without a comment was then Best, Excellent, Good, Book or Forced.
 
+`WhiteElo` and `BlackElo` should be there too, because the labels depend on the level of the game. Without them the standard curve applies.
+The ratings of the two famous games are those in SecondBoard's PGN files; there were no official ones in 1956.
+
 `{?}` is a move whose label nobody has seen. It is left out. `{Forced}`, the only legal move, counts as Best, because this app has no such
 class.
 
