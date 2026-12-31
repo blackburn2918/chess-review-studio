@@ -85,6 +85,6 @@ describe('the games in data/labels', () => {
   ])('%s: Great', async (id, great) => expect((await compare(id)).counts.great).toEqual(great));
 
   it('agree on this many labels where all of them are known', async () => {
-    expect(await compare('rapid-475-455')).toMatchObject({ compared: 111, same: 65 });
+    expect(await compare('rapid-475-455')).toMatchObject({ compared: 111, same: 67, counts: { book: { theirs: 5, right: 5, extra: 0 } } });
   });
 });

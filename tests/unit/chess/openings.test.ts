@@ -21,6 +21,16 @@ describe('opening book', () => {
     expect(transposed.opening).toEqual(direct.opening);
   });
 
+  it('goes on after a short gap, because that is only another move order', async () => {
+    // The table has the London System with 2.Nf3 and 3.Bf4, but not the position after 2.Bf4 Nf6.
+    expect(followBook(await loadBook(), fensOf('1. d4 d5 2. Bf4 Nf6 3. Nf3 g5')).bookPlies).toBe(5);
+
+    const bookOf = (...known: number[]) => ({ has: (fen: string) => known.includes(Number(fen)), nameAt: () => null });
+    const game = Array.from({ length: 12 }, (_, ply) => String(ply));
+    expect(followBook(bookOf(1, 2, 5), game).bookPlies).toBe(5);
+    expect(followBook(bookOf(1, 2, 6), game).bookPlies).toBe(2);
+  });
+
   it('knows nothing about unusual play', async () => {
     const book = await loadBook();
     expect(followBook(book, fensOf('1. e4 e5 2. Ke2 Ke7 3. Ke3 Ke6')).bookPlies).toBeLessThanOrEqual(3);

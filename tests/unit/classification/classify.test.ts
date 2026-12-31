@@ -96,6 +96,17 @@ describe('Book', () => {
     expect(lastKind(gambit, evidence(0.106), {}, 2)).toBe('mistake');
   });
 
+  it('does not excuse a serious error on the way to a known position', () => {
+    // 1...e5 is judged like any other move, although the table knows the position after 2.f4.
+    const known = evidenceFor(gambit, {
+      0: { lines: [['e4', worth(0.54)]] },
+      1: { lines: [['c5', worth(0.54)]] },
+      2: { lines: [['Nf3', worth(0.79)]] },
+      3: { lines: [['exf4', worth(0.76)]] },
+    });
+    expect(classify(gambit, known, {}, 3).map((verdict) => verdict?.kind)).toEqual(['book', 'blunder', 'good']);
+  });
+
   it('does not excuse a serious error, and ends for good when it is interrupted', () => {
     expect(lastKind(gambit, evidence(0.25), {}, 3)).toBe('blunder');
     const foolsMate = lineOf('f3 e5 g4 Qh4#');

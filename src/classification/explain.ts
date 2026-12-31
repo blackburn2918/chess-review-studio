@@ -229,7 +229,7 @@ function describeRule({ verdict, config }: Facts): string {
   const after = points(expectedPoints(scoreAfter, move.color, config.curve));
   switch (kind) {
     case 'book':
-      return `The position is in the openings table and the move loses ${points(loss)}, less than ${points(config.bookMaxLoss)}.`;
+      return `The move belongs to a known opening line and loses ${points(loss)}, less than ${points(config.bookMaxLoss)}.`;
     case 'brilliant':
       return `Loses ${points(loss)} (allowed: ${points(config.brilliantMaxLoss)}), offers material worth ${offer?.value ?? 0} ${offer?.value === 1 ? 'pawn' : 'pawns'}, still has ${after} expected points (at least ${points(config.brilliantMinAfter)})${
         alternative ? `, and the best other move gives ${points(alternative.points)} (at most ${points(config.brilliantMaxAlternative)})` : ''

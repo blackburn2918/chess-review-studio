@@ -118,7 +118,10 @@ describe('explanations of good moves', () => {
 
   it('names the opening, checkmate and forced moves', () => {
     const book = lineOf('e4');
-    expect(explainLast(book, evidenceFor(book, { 0: { lines: [['e4', cp(30)]] }, 1: { lines: [['e5', cp(30)]] } }), 1).headline).toBe('Opening theory: Italian Game.');
+    expect(explainLast(book, evidenceFor(book, { 0: { lines: [['e4', cp(30)]] }, 1: { lines: [['e5', cp(30)]] } }), 1)).toMatchObject({
+      headline: 'Opening theory: Italian Game.',
+      rule: 'The move belongs to a known opening line and loses 0.00, less than 0.15.',
+    });
     const mating = lineOf('Ra8#', '7k/8/6K1/8/8/8/8/R7 w - - 0 1');
     expect(explainLast(mating, evidenceFor(mating, { 0: { lines: [['Ra8#', mate(1)]] }, 1: { lines: [['', over('w')]] } })).details).toEqual(['It is checkmate.']);
     const forced = lineOf('Kg8', '7k/8/5K2/8/8/8/8/7R b - - 0 1');

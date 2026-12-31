@@ -39,18 +39,21 @@ export function loadBook(): Promise<OpeningBook> {
 export interface OpeningPath {
   /** The most specific name reached during the game. */
   opening: Opening | null;
-  /** Number of half-moves from the start that stay in the book without a gap. */
+  /** Number of half-moves from the start up to the last position that the book knows, across short gaps. */
   bookPlies: number;
 }
+
+/** The table knows a line by one order of moves. When another order leads there, up to this many positions on the way are missing. */
+const MAX_GAP = 2;
 
 /** Follows a game through the book. `fens` starts with the starting position. */
 export function followBook(book: OpeningBook, fens: readonly string[]): OpeningPath {
   let opening: Opening | null = null;
   let bookPlies = 0;
   for (let ply = 1; ply < fens.length; ply++) {
-    // Names may come back after a transposition, but book moves may not: a gap means the game left theory.
+    // Names may come back much later by transposition, but book moves may not: a longer gap means the game left theory.
     opening = book.nameAt(fens[ply]!) ?? opening;
-    if (bookPlies === ply - 1 && book.has(fens[ply]!)) bookPlies = ply;
+    if (ply <= bookPlies + MAX_GAP + 1 && book.has(fens[ply]!)) bookPlies = ply;
     if (ply > 60) break;
   }
   return { opening, bookPlies };
