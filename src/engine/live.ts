@@ -88,6 +88,12 @@ export class LiveAnalysis {
     this.publish({ status: 'idle' });
   }
 
+  /** Stops, and lets the engine go so that its memory is free. The next position starts a new one. */
+  rest(): void {
+    this.shutDown();
+    this.publish({ status: 'idle' });
+  }
+
   dispose(): void {
     this.shutDown();
     this.publishState = () => undefined;

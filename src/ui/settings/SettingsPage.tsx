@@ -142,7 +142,7 @@ export function SettingsPage() {
         </Row>
         {review.strength === 'custom' && <Row label="Depth" hint="Each extra ply takes about 40% longer"><NumberField label="Review depth" value={review.depth} min={6} max={40} onChange={(depth) => updateGroup('review', { depth: Math.round(depth) })} /></Row>}
         <Row label="Lines per position" hint="At least two are needed to recognise the only good move"><NumberField label="Lines per position" value={review.lines} min={2} max={6} onChange={(lines) => updateGroup('review', { lines: Math.round(lines) })} /></Row>
-        <Row label="Engines side by side" hint={`Each one needs about 600 MB of memory. Automatic uses ${autoEngines()} here.`}>
+        <Row label="Engines side by side" hint={`Each one needs about ${engine.net === 'lite' ? 200 : 600} MB of memory. Automatic uses ${autoEngines(engine.net)} here.`}>
           <Select label="Engines side by side" value={review.engines} onChange={(event) => updateGroup('review', { engines: Number(event.target.value) })}>
             <option value={0}>Automatic</option>
             {[1, 2, 3, 4, 6, 8].map((count) => <option key={count} value={count}>{count}</option>)}

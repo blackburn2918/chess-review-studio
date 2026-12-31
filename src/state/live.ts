@@ -4,6 +4,7 @@ import type { Download } from '@/engine/file';
 import { LiveAnalysis, type LiveConfig, type LiveState } from '@/engine/live';
 import { canUseThreads, watchDownloads, workerTransport } from '@/engine/transport';
 import type { SearchLimit, SearchRequest } from '@/engine/types';
+import { isHandheld } from './device';
 import type { EngineSettings, LiveSettings } from './settings';
 
 export const ENGINE_BASE = import.meta.env.BASE_URL;
@@ -58,6 +59,8 @@ export function analyseLive(engine: EngineSettings, live: LiveSettings, position
   void analysis.analyse({ ...position, multiPv: live.lines, limit: liveLimit(live) });
 }
 
+/** On a phone the engine also gives its memory back: a review, which is the usual reason to stop, needs it. */
 export function stopLive(): void {
-  analysis?.stop();
+  if (isHandheld()) analysis?.rest();
+  else analysis?.stop();
 }

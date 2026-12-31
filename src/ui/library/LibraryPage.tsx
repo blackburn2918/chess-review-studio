@@ -145,11 +145,11 @@ export function LibraryPage() {
             <tr>
               <th scope="col" className="w-9"><span className="sr-only">Selected</span></th>
               <th scope="col">Players</th>
-              <th scope="col" className="w-16 text-center">Result</th>
+              <th scope="col" className="w-16 text-center max-sm:w-12"><span className="max-sm:sr-only">Result</span></th>
               <th scope="col" className="hide-small">Opening</th>
               <th scope="col" className="hide-small w-28">Date</th>
-              <th scope="col" className="w-56">Review</th>
-              <th scope="col" className="w-10"><span className="sr-only">Delete</span></th>
+              <th scope="col" className="w-56 max-sm:w-32">Review</th>
+              <th scope="col" className="w-10 max-sm:hidden"><span className="sr-only">Delete</span></th>
             </tr>
           </thead>
           <tbody>
@@ -227,7 +227,7 @@ function LibraryRow({ game, chosen, status, failure, onToggle, onOpen, onDelete 
         {status ? (
           <span className="flex items-center gap-2 text-[13px] text-ink-3">{status === 'running' && <LoaderCircle size={14} className="animate-spin" />}{status === 'running' ? 'Reviewing' : 'Waiting'}</span>
         ) : review ? (
-          <span className="flex items-center gap-3">
+          <span className="flex items-center gap-3 max-sm:flex-col max-sm:items-start max-sm:gap-1">
             <span className="whitespace-nowrap tnum" title="Accuracy of White and Black"><strong className="font-semibold">{percent(review.accuracy.w)}</strong><span className="text-ink-3"> · </span><strong className="font-semibold">{percent(review.accuracy.b)}</strong></span>
             <span className="flex gap-1.5">
               {HIGHLIGHTS.map((kind) => {
@@ -240,7 +240,8 @@ function LibraryRow({ game, chosen, status, failure, onToggle, onOpen, onDelete 
           <span className={`text-[13px] ${failure ? 'text-danger' : 'text-ink-3'}`} title={failure}>{failure ? 'Review failed' : game.progress > 0 ? `${Math.round(100 * game.progress)}% analysed` : 'Not reviewed'}</span>
         )}
       </td>
-      <td><IconButton label={`Delete ${title}`} className="!size-8" onClick={onDelete}><Trash2 size={15} /></IconButton></td>
+      {/* On a phone the names need this space. Selected games can be deleted there as well. */}
+      <td className="max-sm:hidden"><IconButton label={`Delete ${title}`} className="!size-8" onClick={onDelete}><Trash2 size={15} /></IconButton></td>
     </tr>
   );
 }

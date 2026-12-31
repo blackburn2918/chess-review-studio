@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { DEFAULT_CLASSIFICATION, sanitizeConfig, type ClassificationConfig } from '@/classification/config';
 import { STRENGTHS, type ReviewSettings, type Strength } from '@/review/settings';
+import { isHandheld } from './device';
 
 export type ThemeChoice = 'system' | 'dark' | 'light';
 export type BoardTheme = 'sage' | 'walnut' | 'slate' | 'graphite';
@@ -9,7 +10,7 @@ export type AnimationSpeed = 'off' | 'fast' | 'normal' | 'slow';
 export type EffectLevel = 'full' | 'subtle' | 'off';
 
 export interface EngineSettings {
-  /** `full`: the official networks. `lite`: a 7 MB network for devices with little memory; clearly weaker. */
+  /** `full`: the official networks. `lite`: a 7 MB network for devices with little memory; weaker. */
   net: 'full' | 'lite';
   /** Threads for the live board. 0 chooses from the number of processor cores. */
   threads: number;
@@ -68,7 +69,8 @@ export const DEFAULT_SETTINGS: Settings = {
   sound: true,
   volume: 0.7,
   boardSize: null,
-  engine: { net: 'full', threads: 0, hashMb: 128 },
+  // On a phone the full engine may be more than a page is allowed to load. It can still be chosen.
+  engine: isHandheld() ? { net: 'lite', threads: 0, hashMb: 32 } : { net: 'full', threads: 0, hashMb: 128 },
   live: { enabled: true, depth: 24, seconds: 60, lines: 3, arrow: true },
   review: { strength: 'standard', depth: 18, lines: 3, engines: 0, auto: true },
   classification: DEFAULT_CLASSIFICATION,

@@ -42,12 +42,12 @@ export function InsightCard() {
 
       <header className="flex items-center gap-2.5">
         {verdict ? <ClassBadge kind={verdict.kind} size={30} decorative /> : <span className="size-[30px] rounded-full border border-dashed border-line-strong" />}
-        <h2 className="min-w-0 flex-1 truncate text-lg leading-tight font-semibold">
+        <h2 className="min-w-0 flex-1 truncate text-lg leading-tight font-semibold max-sm:whitespace-normal">
           {moveText(node.move)}
           {verdict && <span className="ml-2 font-normal text-ink-2">{CLASS_NAME[verdict.kind]}</span>}
         </h2>
         {showBest && verdict && ERROR_CLASSES.has(verdict.kind) && (
-          <Button className="!h-8 !px-2.5 text-[13px]" icon={<Play size={13} />} onClick={showBest} title={`Play ${moveText(best!)} on the board instead (B)`}>Show best</Button>
+          <Button className="!h-8 !px-2.5 text-[13px]" icon={<Play size={13} />} onClick={showBest} title={`Play ${moveText(best!)} on the board instead (B)`}><span className="max-sm:sr-only">Show best</span></Button>
         )}
         {verdict && <span className="rounded-md bg-raised px-2 py-1 font-semibold tnum">{formatScore(verdict.scoreAfter)}</span>}
       </header>

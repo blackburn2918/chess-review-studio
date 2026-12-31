@@ -13,10 +13,11 @@ import { runReview, type ReviewProgress } from '@/review/run';
 import type { ReviewSettings } from '@/review/settings';
 import { gameStatistics } from '@/review/statistics';
 import { FORMULAS, summarize } from '@/review/summary';
+import { isHandheld } from './device';
 import { describeError } from './errors';
 import { library, useLibrary } from './library';
 import { ENGINE_BASE } from './live';
-import { reviewSettings, useSettings } from './settings';
+import { reviewSettings, useSettings, type EngineSettings } from './settings';
 
 /** A review in progress. Finished ones are read from the library. */
 export interface ReviewJob {
@@ -95,9 +96,10 @@ export function continueInterrupted(): void {
 
 export const forgetInterrupted = (): void => useReviews.setState({ interrupted: [] });
 
-/** Engines that run side by side. Each one needs about 600 MB, so memory matters as much as cores. */
-export function autoEngines(): number {
+/** Engines that run side by side. A full one needs about 600 MB and a small one 200 MB, so memory matters as much as cores. */
+export function autoEngines(net: EngineSettings['net']): number {
   const cores = navigator.hardwareConcurrency || 2;
+  if (isHandheld()) return net === 'lite' ? Math.min(2, Math.max(1, Math.floor(cores / 2))) : 1;
   // Browsers report at most 8 GB, and Firefox and Safari report nothing.
   const memory = (navigator as { deviceMemory?: number }).deviceMemory ?? 8;
   if (memory < 4) return 1;
@@ -218,7 +220,7 @@ async function reviewGame(gameId: string, signal: AbortSignal): Promise<void> {
   const previous = known && known.settings.depth >= settings.depth && known.settings.multiPv >= settings.multiPv ? known : null;
   if (previous?.complete) return;
 
-  const size = Math.min(preferences.engines || autoEngines(), line.moves.length + 1);
+  const size = Math.min(preferences.engines || autoEngines(engine.net), line.moves.length + 1);
   const pool = new EnginePool(() => workerTransport(engine.net === 'lite' ? 'lite' : 'single', ENGINE_BASE), size, { hashMb: 16 });
   const engineName = engine.net === 'lite' ? 'Stockfish 18 lite' : 'Stockfish 18';
   const save = async (evidence: GameEvidence, complete: boolean): Promise<void> => {
