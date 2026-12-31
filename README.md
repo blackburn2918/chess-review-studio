@@ -81,7 +81,7 @@ change the colour. Press <kbd>?</kbd> for the whole list.
 ## What the numbers mean
 
 - **Classes** (Brilliant to Blunder) follow the rules Chess.com has published, with the app's own reading where the
-  published text leaves room. All limits can be changed in the settings, and every game is re-labelled at once. As on Chess.com, the
+  published text leaves room. Most limits can be changed in the settings, and every game is re-labelled at once. As on Chess.com, the
   same slip counts for more between strong players. For that the app needs the ratings, which imported games usually have. They can also be
   entered with *Edit game details*.
 - **Accuracy** is an average of move scores, built like Chess.com's. Chess.com has not published its formula, so this one was fitted to
